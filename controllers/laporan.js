@@ -1,4 +1,5 @@
-// controllers/laporan.js
+// controllers/laporan.js - VERSION LENGKAP SESUAI STRUKTUR TABEL
+
 const pool = require("../db/db");
 const {
   success,
@@ -10,15 +11,17 @@ const {
 } = require("../middleware/responseFormatter");
 
 // ================= GET LAPORAN BY TOKO (UNTUK SELLER) =================
-// controllers/laporan.js - UPDATE fungsi getLaporanByToko
-
-// ================= GET LAPORAN BY TOKO (UNTUK SELLER) =================
 const getLaporanByToko = async (req, res) => {
   const { id_toko } = req.params;
   const { page = 1, limit = 10, status } = req.query;
   const offset = (parseInt(page) - 1) * parseInt(limit);
 
+  console.log("🔍 getLaporanByToko - id_toko:", id_toko);
+  console.log("🔍 req.user:", req.user);
+
   const userId = req.user.id_pengguna;
+
+  // Cek apakah toko ini milik seller yang login
   const cekToko = await pool.query(
     "SELECT id_toko FROM toko WHERE id_toko = $1 AND id_pengguna = $2",
     [id_toko, userId],
@@ -31,11 +34,23 @@ const getLaporanByToko = async (req, res) => {
   try {
     let query = `
       SELECT 
-        l.*,
+        l.id_laporan,
+        l.id_pelapor,
+        l.tipe_target,
+        l.id_target,
+        l.alasan,
+        l.status,
+        l.respon_seller,
+        l.respon_seller_at,
+        l.catatan_admin,
+        l.admin_note,
+        l.created_at,
+        l.updated_at,
+        l.id_toko,
+        l.id_produk,
         p.nama as pelapor_nama,
         p.email as pelapor_email,
         p.url_foto as pelapor_foto,
-        pr.id_produk,
         pr.nama_produk,
         pr.url_gambar as produk_gambar,
         pr.harga as produk_harga,
@@ -76,7 +91,7 @@ const getLaporanByToko = async (req, res) => {
 
     const result = await pool.query(query, params);
 
-    // Format data agar lebih mudah digunakan di frontend
+    // Format data
     const formattedData = result.rows.map((item) => ({
       id_laporan: item.id_laporan,
       id_pelapor: item.id_pelapor,
@@ -89,10 +104,9 @@ const getLaporanByToko = async (req, res) => {
       status: item.status,
       respon_seller: item.respon_seller,
       respon_seller_at: item.respon_seller_at,
-      catatan_admin: item.catatan_admin,
+      catatan_admin: item.catatan_admin || item.admin_note,
       created_at: item.created_at,
       updated_at: item.updated_at,
-      // 🔥 DATA PRODUK
       produk: {
         id_produk: item.id_produk,
         nama_produk: item.nama_produk || "Produk tidak ditemukan",
@@ -122,8 +136,8 @@ const getLaporanByToko = async (req, res) => {
       "Laporan toko retrieved successfully",
     );
   } catch (err) {
-    console.error(err);
-    return error(res, "Server error", 500);
+    console.error("❌ Error in getLaporanByToko:", err);
+    return error(res, "Server error: " + err.message, 500);
   }
 };
 
@@ -133,7 +147,19 @@ const getLaporanByPelapor = async (req, res) => {
   const { page = 1, limit = 10 } = req.query;
   const offset = (parseInt(page) - 1) * parseInt(limit);
 
+  console.log("🔍 getLaporanByPelapor - id_pelapor:", id_pelapor);
+
   try {
+    // Cek apakah user ada
+    const userCheck = await pool.query(
+      "SELECT id_pengguna FROM pengguna WHERE id_pengguna = $1",
+      [id_pelapor],
+    );
+
+    if (userCheck.rows.length === 0) {
+      return notFound(res, "Pengguna tidak ditemukan");
+    }
+
     const totalResult = await pool.query(
       "SELECT COUNT(*) FROM laporan WHERE id_pelapor = $1",
       [id_pelapor],
@@ -143,9 +169,26 @@ const getLaporanByPelapor = async (req, res) => {
 
     const result = await pool.query(
       `
-      SELECT l.*, pr.nama_produk, t.nama_toko
+      SELECT 
+        l.id_laporan,
+        l.id_pelapor,
+        l.tipe_target,
+        l.id_target,
+        l.alasan,
+        l.status,
+        l.respon_seller,
+        l.respon_seller_at,
+        l.catatan_admin,
+        l.admin_note,
+        l.created_at,
+        l.updated_at,
+        l.id_toko,
+        l.id_produk,
+        pr.nama_produk,
+        pr.url_gambar as produk_gambar,
+        t.nama_toko
       FROM laporan l
-      LEFT JOIN produk pr ON l.id_target = pr.id_produk
+      LEFT JOIN produk pr ON l.id_produk = pr.id_produk
       LEFT JOIN toko t ON l.id_toko = t.id_toko
       WHERE l.id_pelapor = $1 
       ORDER BY l.created_at DESC
@@ -168,8 +211,8 @@ const getLaporanByPelapor = async (req, res) => {
       "Reports retrieved successfully",
     );
   } catch (err) {
-    console.error(err);
-    return error(res, "Server error", 500);
+    console.error("❌ Error in getLaporanByPelapor:", err);
+    return error(res, "Server error: " + err.message, 500);
   }
 };
 
@@ -193,7 +236,7 @@ const getAllLaporan = async (req, res) => {
         t.id_pengguna as seller_id
       FROM laporan l
       JOIN pengguna p ON l.id_pelapor = p.id_pengguna
-      LEFT JOIN produk pr ON l.id_target = pr.id_produk
+      LEFT JOIN produk pr ON l.id_produk = pr.id_produk
       LEFT JOIN toko t ON l.id_toko = t.id_toko
     `;
     let countQuery = "SELECT COUNT(*) FROM laporan";
@@ -239,17 +282,31 @@ const getAllLaporan = async (req, res) => {
       "All reports retrieved successfully",
     );
   } catch (err) {
-    console.error(err);
-    return error(res, "Server error", 500);
+    console.error("❌ Error in getAllLaporan:", err);
+    return error(res, "Server error: " + err.message, 500);
   }
 };
 
 // ================= CREATE LAPORAN (CUSTOMER) =================
 const createLaporan = async (req, res) => {
+  console.log("🔍 createLaporan called");
+  console.log("🔍 req.body:", req.body);
+  console.log("🔍 req.user:", req.user);
+
   const { id_pelapor, tipe_target, id_target, alasan } = req.body;
 
-  if (!id_pelapor || !tipe_target || !id_target || !alasan) {
-    return badRequest(res, "Semua field wajib diisi");
+  // VALIDASI
+  if (!id_pelapor) {
+    return badRequest(res, "id_pelapor wajib diisi");
+  }
+  if (!tipe_target) {
+    return badRequest(res, "tipe_target wajib diisi");
+  }
+  if (!id_target) {
+    return badRequest(res, "id_target wajib diisi");
+  }
+  if (!alasan) {
+    return badRequest(res, "alasan wajib diisi");
   }
 
   if (tipe_target !== "produk" && tipe_target !== "penjual") {
@@ -266,7 +323,10 @@ const createLaporan = async (req, res) => {
     let seller_id = null;
     let produk_nama = "";
 
+    // 🔥 CEK PRODUK
     if (tipe_target === "produk") {
+      console.log("🔍 Mencari produk dengan id:", id_target);
+
       const produkResult = await client.query(
         `SELECT p.id_toko, p.nama_produk, t.id_pengguna as seller_id 
          FROM produk p
@@ -274,6 +334,8 @@ const createLaporan = async (req, res) => {
          WHERE p.id_produk = $1`,
         [id_target],
       );
+
+      console.log("🔍 Hasil query produk:", produkResult.rows);
 
       if (produkResult.rows.length === 0) {
         await client.query("ROLLBACK");
@@ -284,13 +346,24 @@ const createLaporan = async (req, res) => {
       id_produk = id_target;
       seller_id = produkResult.rows[0].seller_id;
       produk_nama = produkResult.rows[0].nama_produk;
+
+      console.log("✅ Produk ditemukan:", {
+        id_toko,
+        id_produk,
+        seller_id,
+        produk_nama,
+      });
     } else if (tipe_target === "penjual") {
+      console.log("🔍 Mencari toko dengan id:", id_target);
+
       const tokoResult = await client.query(
         `SELECT id_toko, id_pengguna as seller_id, nama_toko 
          FROM toko 
          WHERE id_toko = $1`,
         [id_target],
       );
+
+      console.log("🔍 Hasil query toko:", tokoResult.rows);
 
       if (tokoResult.rows.length === 0) {
         await client.query("ROLLBACK");
@@ -301,6 +374,17 @@ const createLaporan = async (req, res) => {
       seller_id = tokoResult.rows[0].seller_id;
     }
 
+    // 🔥 INSERT LAPORAN
+    console.log("🔍 Inserting laporan...");
+    console.log("📦 Data:", {
+      id_pelapor,
+      tipe_target,
+      id_target,
+      alasan,
+      id_toko,
+      id_produk,
+    });
+
     const result = await client.query(
       `INSERT INTO laporan 
        (id_pelapor, tipe_target, id_target, alasan, id_toko, id_produk, status) 
@@ -309,8 +393,12 @@ const createLaporan = async (req, res) => {
       [id_pelapor, tipe_target, id_target, alasan, id_toko, id_produk],
     );
 
-    // Notifikasi ke seller
+    console.log("✅ Laporan berhasil diinsert:", result.rows[0]);
+
+    // 🔥 KIRIM NOTIFIKASI KE SELLER
     if (seller_id) {
+      console.log("🔍 Mengirim notifikasi ke seller:", seller_id);
+
       await client.query(
         `INSERT INTO notifikasi (id_pengguna, judul, pesan, tipe, data) 
          VALUES ($1, $2, $3, $4, $5)`,
@@ -328,12 +416,17 @@ const createLaporan = async (req, res) => {
       );
     }
 
-    // Notifikasi ke admin
+    // 🔥 KIRIM NOTIFIKASI KE ADMIN
     const adminResult = await client.query(
       "SELECT id_pengguna FROM pengguna WHERE role = 'admin' LIMIT 1",
     );
 
     if (adminResult.rows.length > 0) {
+      console.log(
+        "🔍 Mengirim notifikasi ke admin:",
+        adminResult.rows[0].id_pengguna,
+      );
+
       await client.query(
         `INSERT INTO notifikasi (id_pengguna, judul, pesan, tipe, data) 
          VALUES ($1, $2, $3, $4, $5)`,
@@ -352,6 +445,7 @@ const createLaporan = async (req, res) => {
 
     await client.query("COMMIT");
 
+    console.log("✅ Transaksi berhasil!");
     return created(
       res,
       result.rows[0],
@@ -359,8 +453,9 @@ const createLaporan = async (req, res) => {
     );
   } catch (err) {
     await client.query("ROLLBACK");
-    console.error(err);
-    return error(res, "Server error", 500);
+    console.error("❌ ERROR di createLaporan:", err);
+    console.error("❌ Error stack:", err.stack);
+    return error(res, "Server error: " + err.message, 500);
   } finally {
     client.release();
   }
@@ -380,8 +475,8 @@ const sellerResponLaporan = async (req, res) => {
     const cek = await pool.query(
       `SELECT l.*, t.id_pengguna as seller_id, p.nama as pelapor_nama
        FROM laporan l
-       LEFT JOIN produk pr ON l.id_target = pr.id_produk
-       LEFT JOIN toko t ON COALESCE(l.id_toko, pr.id_toko) = t.id_toko
+       LEFT JOIN produk pr ON l.id_produk = pr.id_produk
+       LEFT JOIN toko t ON l.id_toko = t.id_toko
        LEFT JOIN pengguna p ON l.id_pelapor = p.id_pengguna
        WHERE l.id_laporan = $1`,
       [id],
@@ -452,8 +547,8 @@ const sellerResponLaporan = async (req, res) => {
 
     return success(res, result.rows[0], "Respon berhasil dikirim");
   } catch (err) {
-    console.error(err);
-    return error(res, "Server error", 500);
+    console.error("❌ Error in sellerResponLaporan:", err);
+    return error(res, "Server error: " + err.message, 500);
   }
 };
 
@@ -539,8 +634,8 @@ const adminNoteLaporan = async (req, res) => {
 
     return success(res, result.rows[0], "Catatan admin berhasil ditambahkan");
   } catch (err) {
-    console.error(err);
-    return error(res, "Server error", 500);
+    console.error("❌ Error in adminNoteLaporan:", err);
+    return error(res, "Server error: " + err.message, 500);
   }
 };
 
@@ -688,8 +783,8 @@ const updateStatusLaporan = async (req, res) => {
 
     return success(res, result.rows[0], "Status laporan diupdate");
   } catch (err) {
-    console.error(err);
-    return error(res, "Server error", 500);
+    console.error("❌ Error in updateStatusLaporan:", err);
+    return error(res, "Server error: " + err.message, 500);
   }
 };
 
@@ -712,7 +807,7 @@ const getLaporanById = async (req, res) => {
         t.id_pengguna as seller_id
       FROM laporan l
       JOIN pengguna p ON l.id_pelapor = p.id_pengguna
-      LEFT JOIN produk pr ON l.id_target = pr.id_produk
+      LEFT JOIN produk pr ON l.id_produk = pr.id_produk
       LEFT JOIN toko t ON l.id_toko = t.id_toko
       WHERE l.id_laporan = $1
       `,
@@ -735,8 +830,8 @@ const getLaporanById = async (req, res) => {
 
     return success(res, laporan, "Laporan detail retrieved successfully");
   } catch (err) {
-    console.error(err);
-    return error(res, "Server error", 500);
+    console.error("❌ Error in getLaporanById:", err);
+    return error(res, "Server error: " + err.message, 500);
   }
 };
 
@@ -772,8 +867,8 @@ const getStatistikLaporanSeller = async (req, res) => {
 
     return success(res, result.rows[0], "Statistik laporan retrieved");
   } catch (err) {
-    console.error(err);
-    return error(res, "Server error", 500);
+    console.error("❌ Error in getStatistikLaporanSeller:", err);
+    return error(res, "Server error: " + err.message, 500);
   }
 };
 
