@@ -57,6 +57,14 @@ router.put(
   laporanController.adminNoteLaporan,
 );
 
+// Admin blokir produk dari laporan
+router.put(
+  "/:id_laporan/block",
+  verifyToken,
+  checkRole(["admin"]),
+  laporanController.blockProduct,
+);
+
 // ================= SHARED ROUTES =================
 // Detail laporan
 router.get("/:id", verifyToken, laporanController.getLaporanById);

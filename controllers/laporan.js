@@ -1,4 +1,4 @@
-// controllers/laporan.js - VERSION LENGKAP SESUAI STRUKTUR TABEL
+// controllers/laporan.js - FULL LENGKAP (TANPA NONAKTIF OTOMATIS)
 
 const pool = require("../db/db");
 const {
@@ -21,7 +21,6 @@ const getLaporanByToko = async (req, res) => {
 
   const userId = req.user.id_pengguna;
 
-  // Cek apakah toko ini milik seller yang login
   const cekToko = await pool.query(
     "SELECT id_toko FROM toko WHERE id_toko = $1 AND id_pengguna = $2",
     [id_toko, userId],
@@ -91,7 +90,6 @@ const getLaporanByToko = async (req, res) => {
 
     const result = await pool.query(query, params);
 
-    // Format data
     const formattedData = result.rows.map((item) => ({
       id_laporan: item.id_laporan,
       id_pelapor: item.id_pelapor,
@@ -150,7 +148,6 @@ const getLaporanByPelapor = async (req, res) => {
   console.log("🔍 getLaporanByPelapor - id_pelapor:", id_pelapor);
 
   try {
-    // Cek apakah user ada
     const userCheck = await pool.query(
       "SELECT id_pengguna FROM pengguna WHERE id_pengguna = $1",
       [id_pelapor],
@@ -295,7 +292,6 @@ const createLaporan = async (req, res) => {
 
   const { id_pelapor, tipe_target, id_target, alasan } = req.body;
 
-  // VALIDASI
   if (!id_pelapor) {
     return badRequest(res, "id_pelapor wajib diisi");
   }
@@ -323,7 +319,6 @@ const createLaporan = async (req, res) => {
     let seller_id = null;
     let produk_nama = "";
 
-    // 🔥 CEK PRODUK
     if (tipe_target === "produk") {
       console.log("🔍 Mencari produk dengan id:", id_target);
 
@@ -374,7 +369,6 @@ const createLaporan = async (req, res) => {
       seller_id = tokoResult.rows[0].seller_id;
     }
 
-    // 🔥 INSERT LAPORAN
     console.log("🔍 Inserting laporan...");
     console.log("📦 Data:", {
       id_pelapor,
@@ -395,7 +389,6 @@ const createLaporan = async (req, res) => {
 
     console.log("✅ Laporan berhasil diinsert:", result.rows[0]);
 
-    // 🔥 KIRIM NOTIFIKASI KE SELLER
     if (seller_id) {
       console.log("🔍 Mengirim notifikasi ke seller:", seller_id);
 
@@ -416,7 +409,6 @@ const createLaporan = async (req, res) => {
       );
     }
 
-    // 🔥 KIRIM NOTIFIKASI KE ADMIN
     const adminResult = await client.query(
       "SELECT id_pengguna FROM pengguna WHERE role = 'admin' LIMIT 1",
     );
@@ -507,7 +499,6 @@ const sellerResponLaporan = async (req, res) => {
       [respon, id],
     );
 
-    // Notifikasi ke pelapor
     await pool.query(
       `INSERT INTO notifikasi (id_pengguna, judul, pesan, tipe, data) 
        VALUES ($1, $2, $3, $4, $5)`,
@@ -523,7 +514,6 @@ const sellerResponLaporan = async (req, res) => {
       ],
     );
 
-    // Notifikasi ke admin
     const adminResult = await pool.query(
       "SELECT id_pengguna FROM pengguna WHERE role = 'admin' LIMIT 1",
     );
@@ -589,7 +579,6 @@ const adminNoteLaporan = async (req, res) => {
       [catatan_admin, id],
     );
 
-    // Notifikasi ke seller
     if (laporan.seller_id) {
       let judul = "📋 Catatan Admin";
       let pesan = `Admin memberikan catatan pada komplain #${id}: ${catatan_admin.substring(0, 100)}...`;
@@ -616,7 +605,6 @@ const adminNoteLaporan = async (req, res) => {
       );
     }
 
-    // Notifikasi ke pelapor
     await pool.query(
       `INSERT INTO notifikasi (id_pengguna, judul, pesan, tipe, data) 
        VALUES ($1, $2, $3, $4, $5)`,
@@ -639,7 +627,7 @@ const adminNoteLaporan = async (req, res) => {
   }
 };
 
-// ================= UPDATE STATUS LAPORAN =================
+// ================= UPDATE STATUS LAPORAN (TANPA NONAKTIF OTOMATIS) =================
 const updateStatusLaporan = async (req, res) => {
   const { id } = req.params;
   const { status, catatan_admin } = req.body;
@@ -697,6 +685,7 @@ const updateStatusLaporan = async (req, res) => {
       return forbidden(res, "Anda tidak memiliki akses");
     }
 
+    // 🔥 UPDATE STATUS SAJA - TANPA MENONAKTIFKAN PRODUK
     const result = await pool.query(
       `UPDATE laporan 
        SET status = $1, 
@@ -740,45 +729,6 @@ const updateStatusLaporan = async (req, res) => {
           }),
         ],
       );
-    }
-
-    // Jika status selesai, nonaktifkan produk/toko
-    if (status === "selesai") {
-      if (laporan.tipe_target === "produk" && laporan.id_target) {
-        await pool.query(
-          "UPDATE produk SET aktif = false WHERE id_produk = $1",
-          [laporan.id_target],
-        );
-
-        if (laporan.seller_id) {
-          await pool.query(
-            `INSERT INTO notifikasi (id_pengguna, judul, pesan, tipe, data) 
-             VALUES ($1, $2, $3, $4, $5)`,
-            [
-              laporan.seller_id,
-              "🚫 Produk Dinonaktifkan",
-              `Produk Anda telah dinonaktifkan karena komplain yang disetujui.`,
-              "produk_nonaktif",
-              JSON.stringify({
-                id_produk: laporan.id_target,
-              }),
-            ],
-          );
-        }
-      }
-
-      if (laporan.tipe_target === "penjual" && laporan.id_toko) {
-        await pool.query("UPDATE toko SET aktif = false WHERE id_toko = $1", [
-          laporan.id_toko,
-        ]);
-        await pool.query(
-          "UPDATE pengguna SET aktif = false WHERE id_pengguna = $1",
-          [laporan.seller_id],
-        );
-        await pool.query("UPDATE produk SET aktif = false WHERE id_toko = $1", [
-          laporan.id_toko,
-        ]);
-      }
     }
 
     return success(res, result.rows[0], "Status laporan diupdate");
@@ -872,6 +822,69 @@ const getStatistikLaporanSeller = async (req, res) => {
   }
 };
 
+// ================= 🔥 ADMIN BLOKIR PRODUK (ENDPOINT TERPISAH) =================
+const blockProduct = async (req, res) => {
+  const { id_laporan } = req.params;
+  const { reason } = req.body;
+
+  if (req.user.role !== "admin") {
+    return forbidden(res, "Hanya admin yang bisa memblokir produk");
+  }
+
+  try {
+    const laporan = await pool.query(
+      "SELECT id_target, tipe_target, id_toko, seller_id FROM laporan WHERE id_laporan = $1",
+      [id_laporan],
+    );
+
+    if (laporan.rows.length === 0) {
+      return notFound(res, "Laporan tidak ditemukan");
+    }
+
+    const data = laporan.rows[0];
+
+    if (data.tipe_target === "produk") {
+      await pool.query("UPDATE produk SET aktif = false WHERE id_produk = $1", [
+        data.id_target,
+      ]);
+
+      // Notifikasi ke seller
+      if (data.seller_id) {
+        await pool.query(
+          `INSERT INTO notifikasi (id_pengguna, judul, pesan, tipe, data) 
+           VALUES ($1, $2, $3, $4, $5)`,
+          [
+            data.seller_id,
+            "🚫 Produk Dinonaktifkan oleh Admin",
+            `Produk Anda telah dinonaktifkan oleh admin. Alasan: ${reason || "Melanggar kebijakan"}`,
+            "produk_nonaktif",
+            JSON.stringify({
+              id_produk: data.id_target,
+              reason: reason,
+            }),
+          ],
+        );
+      }
+    } else if (data.tipe_target === "penjual") {
+      await pool.query("UPDATE toko SET aktif = false WHERE id_toko = $1", [
+        data.id_toko,
+      ]);
+      await pool.query(
+        "UPDATE pengguna SET aktif = false WHERE id_pengguna = $1",
+        [data.seller_id],
+      );
+      await pool.query("UPDATE produk SET aktif = false WHERE id_toko = $1", [
+        data.id_toko,
+      ]);
+    }
+
+    return success(res, null, "Produk/Toko berhasil dinonaktifkan");
+  } catch (err) {
+    console.error("❌ Error in blockProduct:", err);
+    return error(res, "Server error: " + err.message, 500);
+  }
+};
+
 module.exports = {
   getLaporanByToko,
   getLaporanByPelapor,
@@ -882,4 +895,5 @@ module.exports = {
   updateStatusLaporan,
   getLaporanById,
   getStatistikLaporanSeller,
+  blockProduct,
 };
