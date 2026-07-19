@@ -9,7 +9,6 @@ const {
   forbidden,
 } = require("../middleware/responseFormatter");
 
-// GET semua admin
 const getAllAdmin = async (req, res) => {
   try {
     const result = await pool.query(
@@ -22,7 +21,6 @@ const getAllAdmin = async (req, res) => {
   }
 };
 
-// POST tambah admin baru
 const createAdmin = async (req, res) => {
   const { nama, email, password, telepon } = req.body;
 
@@ -53,7 +51,6 @@ const createAdmin = async (req, res) => {
   }
 };
 
-// PUT edit admin
 const updateAdmin = async (req, res) => {
   const { id } = req.params;
   const { nama, telepon } = req.body;
@@ -75,7 +72,6 @@ const updateAdmin = async (req, res) => {
   }
 };
 
-// DELETE hapus admin
 const deleteAdmin = async (req, res) => {
   const { id } = req.params;
 

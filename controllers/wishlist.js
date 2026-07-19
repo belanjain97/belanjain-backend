@@ -7,7 +7,6 @@ const {
   badRequest,
 } = require("../middleware/responseFormatter");
 
-// GET wishlist by pengguna
 const getWishlistByPengguna = async (req, res) => {
   const { id_pengguna } = req.params;
   try {
@@ -29,7 +28,6 @@ const getWishlistByPengguna = async (req, res) => {
   }
 };
 
-// POST tambah ke wishlist
 const addToWishlist = async (req, res) => {
   const { id_pengguna, id_produk } = req.body;
 
@@ -57,7 +55,6 @@ const addToWishlist = async (req, res) => {
   }
 };
 
-// DELETE dari wishlist
 const removeFromWishlist = async (req, res) => {
   const { id_pengguna, id_produk } = req.params;
   try {
@@ -75,7 +72,6 @@ const removeFromWishlist = async (req, res) => {
   }
 };
 
-// GET cek produk di wishlist
 const cekWishlist = async (req, res) => {
   const { id_pengguna, id_produk } = req.params;
   try {

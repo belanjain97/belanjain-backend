@@ -8,7 +8,6 @@ const {
   forbidden,
 } = require("../middleware/responseFormatter");
 
-// GET semua voucher aktif
 const getAllVoucher = async (req, res) => {
   try {
     const result = await pool.query(`
@@ -25,7 +24,6 @@ const getAllVoucher = async (req, res) => {
   }
 };
 
-// GET semua voucher termasuk tidak aktif (admin only)
 const getAllVoucherAdmin = async (req, res) => {
   const userRole = req.user?.role;
 
@@ -44,7 +42,6 @@ const getAllVoucherAdmin = async (req, res) => {
   }
 };
 
-// GET voucher by ID
 const getVoucherById = async (req, res) => {
   const { id } = req.params;
   try {
@@ -62,7 +59,6 @@ const getVoucherById = async (req, res) => {
   }
 };
 
-// GET voucher by kode
 const getVoucherByKode = async (req, res) => {
   const { kode } = req.params;
   try {
@@ -87,7 +83,6 @@ const getVoucherByKode = async (req, res) => {
   }
 };
 
-// POST tambah voucher (admin only)
 const createVoucher = async (req, res) => {
   const {
     kode,
@@ -99,7 +94,6 @@ const createVoucher = async (req, res) => {
     berlaku_sampai,
   } = req.body;
 
-  // 🔥 Gunakan req.user dari token
   const userRole = req.user?.role;
 
   if (userRole !== "admin") {
@@ -143,7 +137,6 @@ const createVoucher = async (req, res) => {
   }
 };
 
-// PUT update voucher (admin only)
 const updateVoucher = async (req, res) => {
   const { id } = req.params;
   const {
@@ -187,7 +180,6 @@ const updateVoucher = async (req, res) => {
   }
 };
 
-// DELETE voucher (admin only)
 const deleteVoucher = async (req, res) => {
   const { id } = req.params;
   const userRole = req.user?.role;

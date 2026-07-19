@@ -8,7 +8,6 @@ const {
   forbidden,
 } = require("../middleware/responseFormatter");
 
-// GET semua kategori
 const getAllKategori = async (req, res) => {
   try {
     const result = await pool.query(
@@ -21,7 +20,6 @@ const getAllKategori = async (req, res) => {
   }
 };
 
-// GET kategori by ID
 const getKategoriById = async (req, res) => {
   const { id } = req.params;
   try {
@@ -39,11 +37,10 @@ const getKategoriById = async (req, res) => {
   }
 };
 
-// ================= 🔥 POST tambah kategori =================
 const createKategori = async (req, res) => {
   const { nama_kategori } = req.body;
 
-  console.log("🔍 createKategori called, req.user:", req.user);
+  console.log("createKategori called, req.user:", req.user);
 
   if (!nama_kategori) {
     return badRequest(res, "Nama kategori wajib diisi");
@@ -61,12 +58,11 @@ const createKategori = async (req, res) => {
   }
 };
 
-// ================= 🔥 PUT update kategori =================
 const updateKategori = async (req, res) => {
   const { id } = req.params;
   const { nama_kategori } = req.body;
 
-  console.log("🔍 updateKategori called, req.user:", req.user);
+  console.log("updateKategori called, req.user:", req.user);
 
   if (!nama_kategori) {
     return badRequest(res, "Nama kategori wajib diisi");
@@ -87,11 +83,10 @@ const updateKategori = async (req, res) => {
   }
 };
 
-// ================= 🔥 DELETE kategori =================
 const deleteKategori = async (req, res) => {
   const { id } = req.params;
 
-  console.log("🔍 deleteKategori called, req.user:", req.user);
+  console.log("deleteKategori called, req.user:", req.user);
 
   try {
     const cek = await pool.query(

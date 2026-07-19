@@ -1,7 +1,6 @@
 const pool = require("../db/db");
 const { success, error, notFound } = require("../middleware/responseFormatter");
 
-// GET trust score untuk satu produk
 const getTrustScoreProduk = async (req, res) => {
   const { id_produk } = req.params;
 
@@ -97,7 +96,6 @@ const getTrustScoreProduk = async (req, res) => {
   }
 };
 
-// GET trust score untuk semua produk
 const getAllTrustScore = async (req, res) => {
   try {
     const produkResult = await pool.query(

@@ -28,12 +28,11 @@ const googleCallback = async (req, res) => {
     const user = req.user;
     const token = generateToken(user);
 
-    // Kirim token sebagai query parameter ke frontend
     const redirectUrl = `${
       process.env.FRONTEND_URL || "http://localhost:5173"
     }?token=${token}`;
 
-    console.log("✅ Google OAuth Success, redirecting to:", redirectUrl);
+    console.log("Google OAuth Success, redirecting to:", redirectUrl);
     res.redirect(redirectUrl);
   } catch (err) {
     console.error("Google OAuth Callback Error:", err);

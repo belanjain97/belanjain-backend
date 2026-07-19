@@ -9,7 +9,6 @@ const {
 const fs = require("fs");
 const path = require("path");
 
-// GET semua produk dengan PAGINATION + FILTER LENGKAP + SHOPPING MODE
 const getAllProduk = async (req, res) => {
   const {
     page = 1,
@@ -36,7 +35,6 @@ const getAllProduk = async (req, res) => {
     const params = [];
     let paramIndex = 1;
 
-    // Filter kategori
     if (id_kategori) {
       query += ` AND p.id_kategori = $${paramIndex}`;
       countQuery += ` AND p.id_kategori = $${paramIndex}`;
@@ -44,7 +42,6 @@ const getAllProduk = async (req, res) => {
       paramIndex++;
     }
 
-    // Filter search
     if (q) {
       query += ` AND p.nama_produk ILIKE $${paramIndex}`;
       countQuery += ` AND p.nama_produk ILIKE $${paramIndex}`;
@@ -52,7 +49,6 @@ const getAllProduk = async (req, res) => {
       paramIndex++;
     }
 
-    // Filter harga
     if (min_harga) {
       query += ` AND p.harga >= $${paramIndex}`;
       countQuery += ` AND p.harga >= $${paramIndex}`;
@@ -66,7 +62,6 @@ const getAllProduk = async (req, res) => {
       paramIndex++;
     }
 
-    // Filter brands
     if (brands) {
       const brandArray = brands.split(",");
       const brandConditions = brandArray
@@ -80,7 +75,6 @@ const getAllProduk = async (req, res) => {
       });
     }
 
-    // Filter rating
     if (min_rating) {
       query += ` AND p.rata_rating >= $${paramIndex}`;
       countQuery += ` AND p.rata_rating >= $${paramIndex}`;
@@ -88,19 +82,15 @@ const getAllProduk = async (req, res) => {
       paramIndex++;
     }
 
-    // 🔥 SHOPPING MODE - Sorting berdasarkan mode
     if (shopping_mode) {
       switch (shopping_mode) {
         case "HEMAT":
-          // Produk dengan harga termurah
           query += ` ORDER BY p.harga ASC, p.total_terjual DESC`;
           break;
         case "PREMIUM":
-          // Produk dengan rating tertinggi, harga premium
           query += ` ORDER BY p.rata_rating DESC, p.harga DESC`;
           break;
         case "FLASH":
-          // Produk dengan stok terbatas (untuk flash sale)
           query += ` ORDER BY p.stok ASC, p.total_terjual DESC`;
           break;
         default:
@@ -139,7 +129,6 @@ const getAllProduk = async (req, res) => {
   }
 };
 
-// GET produk by ID
 const getProdukById = async (req, res) => {
   const { id } = req.params;
   try {
@@ -163,7 +152,6 @@ const getProdukById = async (req, res) => {
   }
 };
 
-// GET produk by toko
 const getProdukByToko = async (req, res) => {
   const { id_toko } = req.params;
   const { page = 1, limit = 12 } = req.query;
@@ -204,7 +192,6 @@ const getProdukByToko = async (req, res) => {
   }
 };
 
-// GET produk by kategori
 const getProdukByKategori = async (req, res) => {
   const { id_kategori } = req.params;
   const { page = 1, limit = 12 } = req.query;
@@ -248,7 +235,6 @@ const getProdukByKategori = async (req, res) => {
   }
 };
 
-// POST tambah produk
 const createProduk = async (req, res) => {
   const {
     id_toko,
@@ -284,7 +270,6 @@ const createProduk = async (req, res) => {
   }
 };
 
-// PUT update produk
 const updateProduk = async (req, res) => {
   const { id } = req.params;
   const {
@@ -311,7 +296,6 @@ const updateProduk = async (req, res) => {
   }
 };
 
-// DELETE produk (soft delete)
 const deleteProduk = async (req, res) => {
   const { id } = req.params;
   try {
@@ -329,7 +313,6 @@ const deleteProduk = async (req, res) => {
   }
 };
 
-// GET search produk
 const searchProduk = async (req, res) => {
   const { q, page = 1, limit = 12 } = req.query;
   if (!q) {
@@ -381,7 +364,6 @@ const searchProduk = async (req, res) => {
   }
 };
 
-// GET filter produk
 const filterProduk = async (req, res) => {
   const {
     min_harga,
@@ -456,7 +438,6 @@ const filterProduk = async (req, res) => {
   }
 };
 
-// GET search suggestions
 const getSearchSuggestions = async (req, res) => {
   const { q } = req.query;
 
@@ -480,7 +461,6 @@ const getSearchSuggestions = async (req, res) => {
   }
 };
 
-// GET trend produk (harga naik/turun)
 const getTrendProduk = async (req, res) => {
   const { id } = req.params;
   const { days = 7 } = req.query;
@@ -557,7 +537,6 @@ const getTrendProduk = async (req, res) => {
   }
 };
 
-// UPLOAD gambar produk
 const uploadGambarProduk = async (req, res) => {
   const { id } = req.params;
 
@@ -584,7 +563,6 @@ const uploadGambarProduk = async (req, res) => {
   }
 };
 
-// TAMBAH gambar galeri produk
 const addGaleriProduk = async (req, res) => {
   const { id } = req.params;
   const { is_primary } = req.body;
@@ -623,7 +601,6 @@ const addGaleriProduk = async (req, res) => {
   }
 };
 
-// GET semua galeri produk
 const getGaleriProduk = async (req, res) => {
   const { id } = req.params;
 
@@ -640,7 +617,6 @@ const getGaleriProduk = async (req, res) => {
   }
 };
 
-// DELETE gambar galeri
 const deleteGaleriProduk = async (req, res) => {
   const { id_image } = req.params;
 

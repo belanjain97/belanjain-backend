@@ -8,7 +8,6 @@ const {
   forbidden,
 } = require("../middleware/responseFormatter");
 
-// GET notifikasi by pengguna
 const getNotifikasiByPengguna = async (req, res) => {
   const { id_pengguna } = req.params;
   try {
@@ -27,7 +26,6 @@ const getNotifikasiByPengguna = async (req, res) => {
   }
 };
 
-// GET notifikasi belum dibaca
 const getNotifikasiBelumDibaca = async (req, res) => {
   const { id_pengguna } = req.params;
   try {
@@ -50,7 +48,6 @@ const getNotifikasiBelumDibaca = async (req, res) => {
   }
 };
 
-// PUT tandai sudah dibaca
 const markAsRead = async (req, res) => {
   const { id } = req.params;
   try {
@@ -68,7 +65,6 @@ const markAsRead = async (req, res) => {
   }
 };
 
-// PUT tandai semua sudah dibaca
 const markAllAsRead = async (req, res) => {
   const { id_pengguna } = req.params;
   try {
@@ -83,7 +79,6 @@ const markAllAsRead = async (req, res) => {
   }
 };
 
-// POST broadcast notifikasi (admin only)
 const broadcastNotifikasi = async (req, res) => {
   const { judul, pesan, tipe, role } = req.body;
   const { admin_role } = req.query;

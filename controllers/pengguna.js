@@ -15,7 +15,6 @@ const path = require("path");
 
 const JWT_SECRET = process.env.JWT_SECRET || "rahasia_default_ganti_nanti";
 
-// GET semua pengguna dengan PAGINATION
 const getAllPengguna = async (req, res) => {
   const { page = 1, limit = 10, role } = req.query;
   const offset = (parseInt(page) - 1) * parseInt(limit);
@@ -62,14 +61,13 @@ const getAllPengguna = async (req, res) => {
   }
 };
 
-// ================= 🔥 GET PROFILE SENDIRI DARI TOKEN =================
 const getMe = async (req, res) => {
-  console.log("🔍 /me called, req.user:", req.user);
+  console.log("/me called, req.user:", req.user);
 
   try {
     const userId = req.user.id || req.user.id_pengguna;
 
-    console.log("🔍 userId:", userId);
+    console.log("userId:", userId);
 
     const result = await pool.query(
       "SELECT id_pengguna, nama, email, role, telepon, url_foto, aktif, created_at FROM pengguna WHERE id_pengguna = $1",
@@ -82,15 +80,14 @@ const getMe = async (req, res) => {
         .json({ status: "error", message: "User tidak ditemukan" });
     }
 
-    console.log("✅ User found:", result.rows[0]);
+    console.log("User found:", result.rows[0]);
     return res.status(200).json({ status: "success", data: result.rows[0] });
   } catch (err) {
-    console.error("❌ ERROR di /me:", err);
+    console.error("ERROR di /me:", err);
     return res.status(500).json({ status: "error", message: err.message });
   }
 };
 
-// GET pengguna by ID
 const getPenggunaById = async (req, res) => {
   const { id } = req.params;
   try {
@@ -108,7 +105,6 @@ const getPenggunaById = async (req, res) => {
   }
 };
 
-// POST registrasi pengguna
 const register = async (req, res) => {
   const { nama, email, password, telepon } = req.body;
 
@@ -139,7 +135,6 @@ const register = async (req, res) => {
   }
 };
 
-// ================= LOGIN =================
 const login = async (req, res) => {
   const { email, password } = req.body;
 
@@ -166,20 +161,19 @@ const login = async (req, res) => {
       return forbidden(res, "Akun anda telah dinonaktifkan");
     }
 
-    // 🔥 PASTIKAN ROLE DISIMPAN DI TOKEN
     const token = jwt.sign(
       {
         id: pengguna.id_pengguna,
         id_pengguna: pengguna.id_pengguna,
         email: pengguna.email,
-        role: pengguna.role, // <-- INI PENTING!
+        role: pengguna.role,
       },
       JWT_SECRET,
       { expiresIn: "7d" },
     );
 
-    console.log("🔍 Login - Token generated with role:", pengguna.role);
-    console.log("🔍 Login - Token payload:", {
+    console.log("Login - Token generated with role:", pengguna.role);
+    console.log("Login - Token payload:", {
       id: pengguna.id_pengguna,
       email: pengguna.email,
       role: pengguna.role,
@@ -205,7 +199,6 @@ const login = async (req, res) => {
   }
 };
 
-// PUT update pengguna
 const updatePengguna = async (req, res) => {
   const { id } = req.params;
   const { nama, telepon, url_foto, aktif } = req.body;
@@ -224,7 +217,6 @@ const updatePengguna = async (req, res) => {
   }
 };
 
-// PUT update role pengguna (admin only)
 const updateRolePengguna = async (req, res) => {
   const { id } = req.params;
   const { role } = req.body;
@@ -248,7 +240,6 @@ const updateRolePengguna = async (req, res) => {
   }
 };
 
-// DELETE pengguna (soft delete)
 const deletePengguna = async (req, res) => {
   const { id } = req.params;
   try {
@@ -266,7 +257,6 @@ const deletePengguna = async (req, res) => {
   }
 };
 
-// GET pengguna by role
 const getPenggunaByRole = async (req, res) => {
   const { role } = req.params;
   try {
@@ -281,7 +271,6 @@ const getPenggunaByRole = async (req, res) => {
   }
 };
 
-// UPLOAD foto profil (FIXED)
 const uploadFotoProfil = async (req, res) => {
   const { id } = req.params;
 
@@ -290,7 +279,6 @@ const uploadFotoProfil = async (req, res) => {
   }
 
   try {
-    // 🔥 PAKAI RELATIVE PATH SAJA (BUKAN LOCALHOST)
     const imageUrl = `/uploads/${req.file.filename}`;
 
     const result = await pool.query(

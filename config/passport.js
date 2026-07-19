@@ -3,12 +3,10 @@ const pool = require("../db/db");
 const bcrypt = require("bcrypt");
 require("dotenv").config();
 
-// Serialize user ke session
 passport.serializeUser((user, done) => {
   done(null, user.id_pengguna);
 });
 
-// Deserialize user dari session
 passport.deserializeUser(async (id, done) => {
   try {
     const result = await pool.query(
@@ -21,8 +19,6 @@ passport.deserializeUser(async (id, done) => {
   }
 });
 
-// GOOGLE OAUTH
-
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
 
@@ -31,7 +27,7 @@ if (
   GOOGLE_CLIENT_SECRET &&
   GOOGLE_CLIENT_ID !== "undefined"
 ) {
-  console.log("✅ Google OAuth ENABLED");
+  console.log("Google OAuth ENABLED");
   const GoogleStrategy = require("passport-google-oauth20").Strategy;
 
   passport.use(
@@ -73,10 +69,8 @@ if (
             return done(null, user);
           }
 
-          // 🔥 PERBAIKAN: Ambil nama dengan fallback yang lebih baik
           let nama = profile.displayName;
           if (!nama || nama.trim() === "") {
-            // Jika tidak ada displayName, gunakan bagian depan email dengan huruf kapital
             const emailName = email.split("@")[0];
             nama = emailName.charAt(0).toUpperCase() + emailName.slice(1);
           }
@@ -104,7 +98,7 @@ if (
     ),
   );
 } else {
-  console.warn("⚠️ Google OAuth DISABLED - Missing credentials in environment");
+  console.warn("Google OAuth DISABLED - Missing credentials in environment");
   console.warn("   GOOGLE_CLIENT_ID:", GOOGLE_CLIENT_ID ? "set" : "missing");
   console.warn(
     "   GOOGLE_CLIENT_SECRET:",

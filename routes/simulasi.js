@@ -3,7 +3,6 @@ const router = express.Router();
 const simulasiController = require("../controllers/simulasi");
 const { verifyToken, checkRole } = require("../middleware/auth");
 
-// Hanya admin yang bisa akses simulasi
 router.post(
   "/real-data",
   verifyToken,

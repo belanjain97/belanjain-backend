@@ -7,7 +7,6 @@ const {
   badRequest,
 } = require("../middleware/responseFormatter");
 
-// GET semua alamat by pengguna
 const getAlamatByPengguna = async (req, res) => {
   const { id_pengguna } = req.params;
   try {
@@ -22,7 +21,6 @@ const getAlamatByPengguna = async (req, res) => {
   }
 };
 
-// GET alamat by ID
 const getAlamatById = async (req, res) => {
   const { id } = req.params;
   try {
@@ -40,7 +38,6 @@ const getAlamatById = async (req, res) => {
   }
 };
 
-// ================= 🔥 PERBAIKAN: POST tambah alamat =================
 const createAlamat = async (req, res) => {
   const {
     id_pengguna,
@@ -86,7 +83,6 @@ const createAlamat = async (req, res) => {
   }
 };
 
-// ================= 🔥 PERBAIKAN: PUT update alamat =================
 const updateAlamat = async (req, res) => {
   const { id } = req.params;
   const { nama_penerima, telepon, alamat, kota, kode_pos, label, utama } =
@@ -129,7 +125,6 @@ const updateAlamat = async (req, res) => {
   }
 };
 
-// DELETE alamat
 const deleteAlamat = async (req, res) => {
   const { id } = req.params;
   try {

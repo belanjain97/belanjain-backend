@@ -7,7 +7,6 @@ const {
 const ExcelJS = require("exceljs");
 const PDFDocument = require("pdfkit");
 
-// Helper: format tanggal Indonesia
 const formatTanggal = (date) => {
   if (!date) return "-";
   const d = new Date(date);
@@ -18,13 +17,11 @@ const formatTanggal = (date) => {
   });
 };
 
-// Helper: format rupiah
 const formatRupiah = (angka) => {
   if (!angka) return "Rp0";
   return "Rp" + parseInt(angka).toLocaleString("id-ID");
 };
 
-// 1. EXPORT LAPORAN PENJUALAN (EXCEL)
 const exportPenjualanExcel = async (req, res) => {
   const { start_date, end_date, seller_id, status } = req.query;
 
@@ -195,7 +192,6 @@ const exportPenjualanExcel = async (req, res) => {
   }
 };
 
-// 2. EXPORT LAPORAN PENJUALAN (PDF)
 const exportPenjualanPdf = async (req, res) => {
   const { start_date, end_date, seller_id, status } = req.query;
 
@@ -265,7 +261,6 @@ const exportPenjualanPdf = async (req, res) => {
     );
     const rataRataPesanan = totalPendapatan / totalPesanan;
 
-    // Buat PDF
     const doc = new PDFDocument({
       margin: 50,
       size: "A4",
@@ -278,7 +273,6 @@ const exportPenjualanPdf = async (req, res) => {
 
     doc.pipe(res);
 
-    // Header
     doc
       .fontSize(18)
       .font("Helvetica-Bold")
@@ -295,7 +289,6 @@ const exportPenjualanPdf = async (req, res) => {
 
     doc.moveDown();
 
-    // Ringkasan
     doc
       .fontSize(14)
       .font("Helvetica-Bold")
@@ -331,14 +324,12 @@ const exportPenjualanPdf = async (req, res) => {
 
     doc.moveDown();
 
-    // Tabel Detail Pesanan
     doc
       .fontSize(12)
       .font("Helvetica-Bold")
       .text("DETAIL PESANAN", { underline: true });
     doc.moveDown(0.5);
 
-    // Header tabel
     const tableTop = doc.y;
     const colPositions = [50, 90, 140, 220, 290, 350, 410, 480, 550, 620, 690];
 
@@ -370,7 +361,6 @@ const exportPenjualanPdf = async (req, res) => {
       if (rowY > 500) {
         doc.addPage();
         rowY = 50;
-        // Ulang header
         doc.fontSize(8).font("Helvetica-Bold");
         doc.text("ID", colPositions[0], rowY);
         doc.text("Tanggal", colPositions[1], rowY);
@@ -404,7 +394,6 @@ const exportPenjualanPdf = async (req, res) => {
       doc.text(`... dan ${data.length - maxRows} pesanan lainnya`, 50, rowY);
     }
 
-    // Footer
     doc.moveDown(2);
     doc
       .fontSize(8)
@@ -424,7 +413,6 @@ const exportPenjualanPdf = async (req, res) => {
   }
 };
 
-// 3. EXPORT LAPORAN PER PRODUK (EXCEL)
 const exportProdukTerlarisExcel = async (req, res) => {
   const { limit = 50 } = req.query;
 

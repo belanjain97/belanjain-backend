@@ -9,7 +9,6 @@ const {
 const fs = require("fs");
 const path = require("path");
 
-// GET semua toko
 const getAllToko = async (req, res) => {
   try {
     const result = await pool.query(`
@@ -25,7 +24,6 @@ const getAllToko = async (req, res) => {
   }
 };
 
-// GET toko by ID
 const getTokoById = async (req, res) => {
   const { id } = req.params;
   try {
@@ -48,7 +46,6 @@ const getTokoById = async (req, res) => {
   }
 };
 
-// GET toko by user ID
 const getTokoByUser = async (req, res) => {
   const { userId } = req.params;
   try {
@@ -66,9 +63,6 @@ const getTokoByUser = async (req, res) => {
   }
 };
 
-// ================= 🔥 PERBAIKAN: POST buat toko =================
-// controllers/toko.js - createToko
-
 const createToko = async (req, res) => {
   const { id_pengguna, nama_toko, deskripsi } = req.body;
 
@@ -77,7 +71,6 @@ const createToko = async (req, res) => {
   }
 
   try {
-    // Cek apakah user sudah punya toko
     const cekToko = await pool.query(
       "SELECT * FROM toko WHERE id_pengguna = $1",
       [id_pengguna],
@@ -86,19 +79,16 @@ const createToko = async (req, res) => {
       return badRequest(res, "Pengguna sudah memiliki toko");
     }
 
-    // ================= 🔥 UPDATE ROLE USER MENJADI PENJUAL =================
     await pool.query(
       "UPDATE pengguna SET role = 'penjual', updated_at = CURRENT_TIMESTAMP WHERE id_pengguna = $1",
       [id_pengguna],
     );
 
-    // Buat toko
     const result = await pool.query(
       "INSERT INTO toko (id_pengguna, nama_toko, deskripsi) VALUES ($1, $2, $3) RETURNING *",
       [id_pengguna, nama_toko, deskripsi],
     );
 
-    // Kirim notifikasi
     await pool.query(
       "INSERT INTO notifikasi (id_pengguna, judul, pesan, tipe) VALUES ($1, $2, $3, $4)",
       [
@@ -116,7 +106,6 @@ const createToko = async (req, res) => {
   }
 };
 
-// PUT update toko
 const updateToko = async (req, res) => {
   const { id } = req.params;
   const { nama_toko, logo_toko, deskripsi } = req.body;
@@ -135,7 +124,6 @@ const updateToko = async (req, res) => {
   }
 };
 
-// GET produk by toko
 const getProdukByToko = async (req, res) => {
   const { id_toko } = req.params;
   try {
@@ -150,7 +138,6 @@ const getProdukByToko = async (req, res) => {
   }
 };
 
-// UPLOAD logo toko
 const uploadLogoToko = async (req, res) => {
   const { id } = req.params;
 
@@ -177,7 +164,6 @@ const uploadLogoToko = async (req, res) => {
   }
 };
 
-// UPLOAD banner toko
 const uploadBannerToko = async (req, res) => {
   const { id } = req.params;
 

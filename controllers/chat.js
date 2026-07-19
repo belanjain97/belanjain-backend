@@ -6,14 +6,12 @@ const {
   badRequest,
 } = require("../middleware/responseFormatter");
 
-// get riwayat dua chat antara user
 const getChatHistory = async (req, res) => {
   const { user_id, other_id } = req.params;
   const { page = 1, limit = 50 } = req.query;
   const offset = (parseInt(page) - 1) * parseInt(limit);
 
   try {
-    // Hitung total
     const totalResult = await pool.query(
       `SELECT COUNT(*) FROM chat_messages 
        WHERE (sender_id = $1 AND receiver_id = $2) 
@@ -23,7 +21,6 @@ const getChatHistory = async (req, res) => {
     const totalData = parseInt(totalResult.rows[0].count);
     const totalPage = Math.ceil(totalData / parseInt(limit));
 
-    // Ambil pesan
     const result = await pool.query(
       `SELECT 
           cm.*,
@@ -41,13 +38,11 @@ const getChatHistory = async (req, res) => {
       [user_id, other_id, parseInt(limit), offset],
     );
 
-    // Format sender_name dengan nama_toko untuk penjual
     const formattedMessages = [];
     for (const msg of result.rows) {
       let senderDisplay = msg.sender_name;
       let receiverDisplay = msg.receiver_name;
 
-      // Jika sender adalah penjual, ambil nama_toko
       if (msg.sender_role === "penjual") {
         const tokoRes = await pool.query(
           `SELECT nama_toko FROM toko WHERE id_pengguna = $1`,
@@ -58,7 +53,6 @@ const getChatHistory = async (req, res) => {
         }
       }
 
-      // Jika receiver adalah penjual, ambil nama_toko
       if (msg.receiver_role === "penjual") {
         const tokoRes = await pool.query(
           `SELECT nama_toko FROM toko WHERE id_pengguna = $1`,
@@ -76,7 +70,6 @@ const getChatHistory = async (req, res) => {
       });
     }
 
-    // Tandai pesan yang diterima sebagai sudah dibaca
     await pool.query(
       `UPDATE chat_messages SET is_read = true 
        WHERE receiver_id = $1 AND sender_id = $2 AND is_read = false`,
@@ -102,12 +95,10 @@ const getChatHistory = async (req, res) => {
   }
 };
 
-// get daftar chatrooms
 const getChatRooms = async (req, res) => {
   const { user_id } = req.params;
 
   try {
-    // Ambil daftar user yang pernah chat
     const result = await pool.query(
       `SELECT DISTINCT 
           CASE 
@@ -128,10 +119,8 @@ const getChatRooms = async (req, res) => {
       [user_id],
     );
 
-    // Ambil last message dan unread count untuk setiap room
     const rooms = [];
     for (const room of result.rows) {
-      // Ambil last message
       const lastMsgRes = await pool.query(
         `SELECT message, created_at FROM chat_messages 
          WHERE (sender_id = $1 AND receiver_id = $2)
@@ -140,14 +129,12 @@ const getChatRooms = async (req, res) => {
         [user_id, room.other_user_id],
       );
 
-      // Ambil unread count
       const unreadRes = await pool.query(
         `SELECT COUNT(*) as unread FROM chat_messages 
          WHERE sender_id = $1 AND receiver_id = $2 AND is_read = false`,
         [room.other_user_id, user_id],
       );
 
-      // Jika other_user adalah penjual, ambil nama_toko
       let displayName = room.other_user_name;
       if (room.other_user_role === "penjual") {
         const tokoRes = await pool.query(
@@ -161,7 +148,7 @@ const getChatRooms = async (req, res) => {
 
       rooms.push({
         other_user_id: room.other_user_id,
-        other_user_name: displayName, // 🔥 Pakai nama_toko untuk penjual
+        other_user_name: displayName,
         other_user_role: room.other_user_role,
         other_user_avatar: room.other_user_avatar,
         last_message: lastMsgRes.rows[0]?.message || null,
@@ -170,7 +157,6 @@ const getChatRooms = async (req, res) => {
       });
     }
 
-    // Sort by last message time
     rooms.sort((a, b) => {
       if (!a.last_message_time) return 1;
       if (!b.last_message_time) return -1;
@@ -184,7 +170,6 @@ const getChatRooms = async (req, res) => {
   }
 };
 
-// GET unread message count
 const getUnreadCount = async (req, res) => {
   const { user_id } = req.params;
 
@@ -221,7 +206,6 @@ const getStoreName = async (req, res) => {
   }
 };
 
-// DELETE chat message (soft delete - hanya untuk admin)
 const deleteMessage = async (req, res) => {
   const { id } = req.params;
 

@@ -4,11 +4,9 @@ const blogController = require("../controllers/blog");
 const { verifyToken, checkRole } = require("../middleware/auth");
 const { upload } = require("../middleware/upload");
 
-// Public (bisa lihat artikel)
 router.get("/", blogController.getAllBlogs);
 router.get("/:id", blogController.getBlogById);
 
-// Hanya admin yang bisa tambah/edit/hapus
 router.post("/", verifyToken, checkRole(["admin"]), blogController.createBlog);
 router.put(
   "/:id",
@@ -23,7 +21,6 @@ router.delete(
   blogController.deleteBlog,
 );
 
-// Upload foto artikel blog (admin)
 router.post(
   "/:id/upload-foto",
   verifyToken,

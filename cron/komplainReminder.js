@@ -1,11 +1,9 @@
-// cron/komplainReminder.js
 const pool = require("../db/db");
 
 const checkUnresolvedComplaints = async () => {
   console.log("[CRON] Running Komplain Reminder check...");
 
   try {
-    // Cari laporan yang sudah 3 hari tidak ditindak
     const result = await pool.query(`
       SELECT 
         l.*,
@@ -27,14 +25,13 @@ const checkUnresolvedComplaints = async () => {
     console.log(`[CRON] Found ${result.rows.length} unresolved complaints`);
 
     for (const item of result.rows) {
-      // Notifikasi ke seller
       if (item.seller_id) {
         await pool.query(
           `INSERT INTO notifikasi (id_pengguna, judul, pesan, tipe, data) 
            VALUES ($1, $2, $3, $4, $5)`,
           [
             item.seller_id,
-            "⏰ PERINGATAN: Komplain Belum Ditindak Lanjuti!",
+            "PERINGATAN: Komplain Belum Ditindak Lanjuti!",
             `Komplain untuk produk "${item.nama_produk || "Anda"}" sudah ${Math.round(item.hari)} hari tanpa tindakan. Segera proses! ID: #${item.id_laporan}`,
             "komplain_reminder",
             JSON.stringify({
@@ -50,7 +47,6 @@ const checkUnresolvedComplaints = async () => {
         );
       }
 
-      // Notifikasi ke admin
       const adminResult = await pool.query(
         "SELECT id_pengguna FROM pengguna WHERE role = 'admin' LIMIT 1",
       );
@@ -61,7 +57,7 @@ const checkUnresolvedComplaints = async () => {
            VALUES ($1, $2, $3, $4, $5)`,
           [
             adminResult.rows[0].id_pengguna,
-            "⏰ ALERT: Komplain Seller Tidak Ditindak",
+            "ALERT: Komplain Seller Tidak Ditindak",
             `Seller "${item.nama_toko || "Toko"}" belum menanggapi komplain #${item.id_laporan} selama ${Math.round(item.hari)} hari.`,
             "admin_alert",
             JSON.stringify({
@@ -73,14 +69,12 @@ const checkUnresolvedComplaints = async () => {
         );
       }
 
-      // Tandai sudah diremind
       await pool.query(
         `UPDATE laporan SET reminder_sent = true WHERE id_laporan = $1`,
         [item.id_laporan],
       );
     }
 
-    // Cek laporan yang sudah 7 hari
     const severeResult = await pool.query(`
       SELECT 
         l.*,
@@ -109,7 +103,7 @@ const checkUnresolvedComplaints = async () => {
            VALUES ($1, $2, $3, $4, $5)`,
           [
             adminResult.rows[0].id_pengguna,
-            "🚨 URGENT: Komplain 7 Hari Tidak Ditindak!",
+            "URGENT: Komplain 7 Hari Tidak Ditindak!",
             `Komplain #${item.id_laporan} sudah ${Math.round(item.hari)} hari! Segera ambil tindakan!`,
             "admin_urgent",
             JSON.stringify({

@@ -5,7 +5,6 @@ const {
   badRequest,
 } = require("../middleware/responseFormatter");
 
-// POST follow toko
 const followToko = async (req, res) => {
   const { id_pengguna, id_toko } = req.body;
 
@@ -14,7 +13,6 @@ const followToko = async (req, res) => {
   }
 
   try {
-    // Cek apakah sudah follow
     const cek = await pool.query(
       "SELECT * FROM follow_toko WHERE id_pengguna = $1 AND id_toko = $2",
       [id_pengguna, id_toko],
@@ -36,7 +34,6 @@ const followToko = async (req, res) => {
   }
 };
 
-// DELETE unfollow toko
 const unfollowToko = async (req, res) => {
   const { id_pengguna, id_toko } = req.params;
 
@@ -57,7 +54,6 @@ const unfollowToko = async (req, res) => {
   }
 };
 
-// GET daftar toko yang diikuti
 const getFollowing = async (req, res) => {
   const { id_pengguna } = req.params;
 
@@ -84,7 +80,6 @@ const getFollowing = async (req, res) => {
   }
 };
 
-// GET cek apakah user follow toko tertentu
 const cekFollow = async (req, res) => {
   const { id_pengguna, id_toko } = req.params;
 

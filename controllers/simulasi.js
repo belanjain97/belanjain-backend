@@ -5,9 +5,7 @@ const {
   badRequest,
 } = require("../middleware/responseFormatter");
 
-// Fungsi untuk mengambil data historis dari database
 const getHistoricalData = async () => {
-  // Ambil data pesanan selesai dengan detail waktunya
   const ordersResult = await pool.query(`
     SELECT 
       p.id_pesanan,
@@ -21,7 +19,6 @@ const getHistoricalData = async () => {
     LIMIT 1000
   `);
 
-  // Ambil data konfirmasi seller
   const sellerConfirmResult = await pool.query(`
     SELECT 
       p.id_pesanan,
@@ -32,7 +29,6 @@ const getHistoricalData = async () => {
     LIMIT 1000
   `);
 
-  // Ambil data packing (dari tabel item_pesanan)
   const packingResult = await pool.query(`
     SELECT 
       ip.id_pesanan,
@@ -51,25 +47,22 @@ const getHistoricalData = async () => {
   };
 };
 
-// Fungsi untuk menghitung statistik dari data historis
 const calculateHistoricalStats = (data) => {
-  // Hitung rata-rata waktu antar order (inter-arrival time)
   let interArrivalTimes = [];
   for (let i = 1; i < data.orders.length; i++) {
     const timeDiff =
       new Date(data.orders[i].order_created) -
       new Date(data.orders[i - 1].order_created);
-    interArrivalTimes.push(timeDiff / (1000 * 60)); // Konversi ke menit
+    interArrivalTimes.push(timeDiff / (1000 * 60));
   }
 
   const avgInterArrivalTime =
     interArrivalTimes.length > 0
       ? interArrivalTimes.reduce((a, b) => a + b, 0) / interArrivalTimes.length
-      : 2; // default 2 menit jika tidak ada data
+      : 2;
 
   const arrival_rate_per_hour = 60 / avgInterArrivalTime;
 
-  // Hitung rata-rata waktu proses
   const validOrders = data.orders.filter((o) => o.processing_time_minutes > 0);
   const avgPaymentTime =
     validOrders.length > 0
@@ -91,7 +84,6 @@ const calculateHistoricalStats = (data) => {
         validPacking.length
       : 2;
 
-  // Hitung jumlah seller aktif dari database
   const getActiveSellers = async () => {
     const result = await pool.query(
       "SELECT COUNT(*) as count FROM toko WHERE aktif = true",
@@ -109,14 +101,11 @@ const calculateHistoricalStats = (data) => {
   };
 };
 
-// Fungsi simulasi dengan distribusi berdasarkan data asli
 const runSimulationWithRealData = async (minute = 480) => {
-  // Ambil data historis
   const historicalData = await getHistoricalData();
   const stats = await calculateHistoricalStats(historicalData);
   const activeSellers = await stats.getActiveSellers();
 
-  // Gunakan statistik dari data asli sebagai parameter simulasi
   const params = {
     arrival_rate: stats.arrival_rate_per_hour,
     avg_payment_time: stats.avg_payment_time,
@@ -129,21 +118,18 @@ const runSimulationWithRealData = async (minute = 480) => {
   return runSimulation(params);
 };
 
-// Fungsi simulasi dengan parameter (bisa manual atau dari data asli)
 const runSimulation = (params) => {
   const {
-    arrival_rate = 30, // order per jam (dari data asli)
-    avg_payment_time = 2, // menit (dari data asli)
-    avg_seller_confirm_time = 3, // menit (dari data asli)
-    avg_packing_time = 2, // menit (dari data asli)
-    active_sellers = 5, // dari database
-    simulation_minutes = 480, // menit
+    arrival_rate = 30,
+    avg_payment_time = 2,
+    avg_seller_confirm_time = 3,
+    avg_packing_time = 2,
+    active_sellers = 5,
+    simulation_minutes = 480,
   } = params;
 
-  // Konversi arrival rate ke per menit
   const arrival_rate_per_minute = arrival_rate / 60;
 
-  // === SIMULASI ===
   let currentTime = 0;
   let orderId = 0;
   let completedOrders = 0;
@@ -158,10 +144,8 @@ const runSimulation = (params) => {
 
   let events = [];
 
-  // Fungsi untuk mendapatkan random waktu berdasarkan data asli (pakai distribusi eksponensial dengan rata-rata dari data asli)
   const getRandomArrivalGap = () => {
-    // Gunakan rata-rata dari data asli
-    const mean = 60 / arrival_rate; // rata-rata waktu antar kedatangan (menit)
+    const mean = 60 / arrival_rate;
     return -Math.log(1 - Math.random()) * mean;
   };
 
@@ -229,7 +213,6 @@ const runSimulation = (params) => {
     processQueue(time);
   };
 
-  // Inisialisasi
   events.push({ time: 0, type: "arrival" });
 
   while (events.length > 0) {
@@ -288,12 +271,10 @@ const runSimulation = (params) => {
   };
 };
 
-// ENDPOINT: Simulasi dengan data asli
 const runRealDataSimulation = async (req, res) => {
   try {
     const { simulation_minutes = 480 } = req.body;
 
-    // Ambil data dari database
     const historicalData = await getHistoricalData();
     const stats = await calculateHistoricalStats(historicalData);
     const activeSellers = await stats.getActiveSellers();
@@ -305,7 +286,6 @@ const runRealDataSimulation = async (req, res) => {
       );
     }
 
-    // Jalankan simulasi dengan parameter dari data asli
     const result = runSimulation({
       arrival_rate: stats.arrival_rate_per_hour,
       avg_payment_time: stats.avg_payment_time,
@@ -315,7 +295,6 @@ const runRealDataSimulation = async (req, res) => {
       simulation_minutes: simulation_minutes,
     });
 
-    // Tambahkan informasi statistik data asli ke response
     return success(
       res,
       {
@@ -339,7 +318,6 @@ const runRealDataSimulation = async (req, res) => {
   }
 };
 
-// ENDPOINT: Simulasi dengan parameter manual
 const runManualSimulation = async (req, res) => {
   const {
     arrival_rate,
@@ -387,7 +365,6 @@ const runManualSimulation = async (req, res) => {
   );
 };
 
-// ENDPOINT: Cek data historis (untuk preview sebelum simulasi)
 const getHistoricalPreview = async (req, res) => {
   try {
     const historicalData = await getHistoricalData();

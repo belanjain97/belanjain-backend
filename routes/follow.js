@@ -3,7 +3,6 @@ const router = express.Router();
 const followController = require("../controllers/follow");
 const { verifyToken } = require("../middleware/auth");
 
-// Semua endpoint butuh login
 router.post("/", verifyToken, followController.followToko);
 router.delete(
   "/:id_pengguna/:id_toko",

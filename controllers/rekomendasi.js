@@ -1,12 +1,10 @@
 const pool = require("../db/db");
 const { success, error, notFound } = require("../middleware/responseFormatter");
 
-// GET rekomendasi harga optimal untuk produk
 const getRekomendasiHarga = async (req, res) => {
   const { id_produk } = req.params;
 
   try {
-    // Cek apakah produk ada
     const produkResult = await pool.query(
       "SELECT id_produk, nama_produk, harga, harga as harga_saat_ini, stok FROM produk WHERE id_produk = $1 AND aktif = true",
       [id_produk],
@@ -18,7 +16,6 @@ const getRekomendasiHarga = async (req, res) => {
     const produk = produkResult.rows[0];
     const hargaSaatIni = parseFloat(produk.harga_saat_ini);
 
-    // Ambil data historis penjualan untuk produk ini
     const historyResult = await pool.query(
       `
       SELECT 
@@ -34,7 +31,6 @@ const getRekomendasiHarga = async (req, res) => {
     );
 
     if (historyResult.rows.length === 0) {
-      // Tidak ada data penjualan, return rekomendasi default
       return success(
         res,
         {
@@ -51,7 +47,6 @@ const getRekomendasiHarga = async (req, res) => {
       );
     }
 
-    // Hitung rata-rata tertimbang (weighted average)
     let totalTerjual = 0;
     let totalNilai = 0;
 
@@ -62,7 +57,6 @@ const getRekomendasiHarga = async (req, res) => {
 
     const rataRataTertimbang = totalNilai / totalTerjual;
 
-    // Tentukan rekomendasi harga berdasarkan persentil
     const hargaList = [];
     for (const row of historyResult.rows) {
       for (let i = 0; i < row.total_terjual; i++) {
@@ -71,7 +65,6 @@ const getRekomendasiHarga = async (req, res) => {
     }
     hargaList.sort((a, b) => a - b);
 
-    // Ambil persentil ke-75 (harga terlaris di kisaran atas)
     const persentil75 = hargaList[Math.floor((hargaList.length - 1) * 0.75)];
     const persentil25 = hargaList[Math.floor((hargaList.length - 1) * 0.25)];
 
@@ -93,7 +86,6 @@ const getRekomendasiHarga = async (req, res) => {
       pertimbangan = `Harga Anda cukup kompetitif. Pertahankan strategi harga saat ini atau lakukan A/B testing dengan harga Rp${rekomendasiHarga.toLocaleString()} untuk melihat performa.`;
     }
 
-    // Rekomendasi harga optimal dibulatkan ke ribuan terdekat
     const hargaOptimal = Math.round(rekomendasiHarga / 1000) * 1000;
 
     return success(

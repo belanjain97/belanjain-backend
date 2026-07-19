@@ -13,7 +13,7 @@ class KomercePaymentService {
 
   _validateApiKey() {
     if (!this.apiKey || this.apiKey === "") {
-      console.warn("⚠️ KOMERCE_API_KEY tidak ditemukan");
+      console.warn("KOMERCE_API_KEY tidak ditemukan");
       return false;
     }
     return true;
@@ -26,10 +26,9 @@ class KomercePaymentService {
     };
   }
 
-  // ========== 1. GET PAYMENT METHODS ==========
   async getPaymentMethods() {
     if (!this._validateApiKey()) {
-      console.log("⚠️ Komerce API Key missing, using fallback methods");
+      console.log("Komerce API Key missing, using fallback methods");
       return {
         meta: { code: 200 },
         data: [
@@ -57,16 +56,16 @@ class KomercePaymentService {
     }
 
     try {
-      console.log("📡 Fetching payment methods from Komerce...");
+      console.log("Fetching payment methods from Komerce...");
       const response = await axios.get(`${this.baseUrl}/api/v1/user/methods`, {
         headers: this.getHeaders(),
         timeout: 10000,
       });
-      console.log("✅ Komerce response received");
+      console.log("Komerce response received");
       return response.data;
     } catch (error) {
       console.error(
-        "❌ Error getting payment methods:",
+        "Error getting payment methods:",
         error.response?.data || error.message,
       );
       return {
@@ -96,7 +95,6 @@ class KomercePaymentService {
     }
   }
 
-  // ========== 2. CREATE VA PAYMENT ==========
   async createVAPayment(
     orderId,
     amount,
@@ -120,29 +118,27 @@ class KomercePaymentService {
         price: Number(item.price || 0),
       }));
 
-      // 🔥 COBA dengan format yang berbeda
       const payload = {
         order_id: String(orderId),
         payment_type: "bank_transfer",
-        bank_code: String(channel_code || "BCA"), // Coba bank_code lagi
+        bank_code: String(channel_code || "BCA"),
         amount: Number(amount),
         customer_detail: {
-          // ← Coba customer_detail bukan customer
           name: String(customer.name),
           email: String(customer.email),
           phone: String(customer.phone),
         },
         items: formattedItems,
-        expiry: Number(expiryDuration) || 3600, // ← Coba expiry bukan expiry_duration
+        expiry: Number(expiryDuration) || 3600,
       };
 
       console.log(
-        "📡 Sending VA payment payload:",
+        "Sending VA payment payload:",
         JSON.stringify(payload, null, 2),
       );
 
       const response = await axios.post(
-        `${this.baseUrl}/api/v1/payment/create`, // ← Coba endpoint yang berbeda
+        `${this.baseUrl}/api/v1/payment/create`,
         payload,
         {
           headers: this.getHeaders(),
@@ -152,12 +148,12 @@ class KomercePaymentService {
       return response.data;
     } catch (error) {
       console.error(
-        "❌ Error creating VA payment:",
+        "Error creating VA payment:",
         error.response?.data || error.message,
       );
-      console.error("❌ Status:", error.response?.status);
+      console.error("Status:", error.response?.status);
       console.error(
-        "❌ Full error:",
+        "Full error:",
         JSON.stringify(error.response?.data, null, 2),
       );
       return {
@@ -173,7 +169,6 @@ class KomercePaymentService {
     }
   }
 
-  // ========== 3. CREATE QRIS PAYMENT ==========
   async createQrisPayment(
     orderId,
     amount,
@@ -209,7 +204,7 @@ class KomercePaymentService {
       };
 
       console.log(
-        "📡 Sending QRIS payment payload:",
+        "Sending QRIS payment payload:",
         JSON.stringify(payload, null, 2),
       );
 
@@ -224,10 +219,10 @@ class KomercePaymentService {
       return response.data;
     } catch (error) {
       console.error(
-        "❌ Error creating QRIS payment:",
+        "Error creating QRIS payment:",
         error.response?.data || error.message,
       );
-      console.error("❌ Status:", error.response?.status);
+      console.error("Status:", error.response?.status);
       return {
         meta: {
           code: error.response?.status || 503,
@@ -241,7 +236,6 @@ class KomercePaymentService {
     }
   }
 
-  // ========== 4. CHECK PAYMENT STATUS ==========
   async getPaymentStatus(paymentId) {
     if (!this._validateApiKey()) {
       return {
@@ -271,7 +265,6 @@ class KomercePaymentService {
     }
   }
 
-  // ========== 5. CANCEL PAYMENT ==========
   async cancelPayment(paymentId, reason) {
     if (!this._validateApiKey()) {
       return {

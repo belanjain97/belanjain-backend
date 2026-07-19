@@ -7,7 +7,6 @@ const {
   badRequest,
 } = require("../middleware/responseFormatter");
 
-// GET semua settings
 const getAllSettings = async (req, res) => {
   try {
     const result = await pool.query(
@@ -20,7 +19,6 @@ const getAllSettings = async (req, res) => {
   }
 };
 
-// GET setting by key
 const getSettingByKey = async (req, res) => {
   const { key } = req.params;
   try {
@@ -37,7 +35,6 @@ const getSettingByKey = async (req, res) => {
   }
 };
 
-// POST tambah setting baru
 const createSetting = async (req, res) => {
   const { key, value, type } = req.body;
 
@@ -65,7 +62,6 @@ const createSetting = async (req, res) => {
   }
 };
 
-// PUT update setting
 const updateSetting = async (req, res) => {
   const { key } = req.params;
   const { value } = req.body;
@@ -87,7 +83,6 @@ const updateSetting = async (req, res) => {
   }
 };
 
-// DELETE setting
 const deleteSetting = async (req, res) => {
   const { key } = req.params;
 
@@ -106,7 +101,6 @@ const deleteSetting = async (req, res) => {
   }
 };
 
-// UPLOAD logo perusahaan
 const uploadLogoPerusahaan = async (req, res) => {
   if (!req.file) {
     return badRequest(res, "File gambar wajib diupload");

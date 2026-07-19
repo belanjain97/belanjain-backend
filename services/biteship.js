@@ -8,7 +8,6 @@ class LayananBiteship {
       process.env.BITESHIP_BASE_URL || "https://api.biteship.com/v1";
   }
 
-  // Header untuk request ke Biteship
   dapatkanHeader() {
     return {
       Authorization: `Bearer ${this.apiKey}`,
@@ -16,7 +15,6 @@ class LayananBiteship {
     };
   }
 
-  // CEK ONGKOS KIRIM (berdasarkan kode pos)
   async cekOngkirByPostalCode(
     originPostalCode,
     destinationPostalCode,
@@ -76,7 +74,6 @@ class LayananBiteship {
     }
   }
 
-  // CEK STATUS RESI (TRACKING)
   async dapatkanTracking(trackingId) {
     try {
       const response = await axios.get(
@@ -93,7 +90,6 @@ class LayananBiteship {
     }
   }
 
-  // CARI AREA
   async cariArea(input) {
     try {
       const response = await axios.get(

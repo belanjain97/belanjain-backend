@@ -8,7 +8,6 @@ const {
   forbidden,
 } = require("../middleware/responseFormatter");
 
-// ================= GET SEMUA PESANAN (ADMIN) =================
 const getAllPesanan = async (req, res) => {
   try {
     const result = await pool.query(`
@@ -30,15 +29,14 @@ const getAllPesanan = async (req, res) => {
 
     return success(res, result.rows, "All orders retrieved successfully");
   } catch (err) {
-    console.error("❌ Error fetching all orders:", err);
+    console.error("Error fetching all orders:", err);
     return error(res, "Server error", 500);
   }
 };
 
-// GET semua pesanan by pengguna
 const getPesananByPengguna = async (req, res) => {
   const { id_pengguna } = req.params;
-  console.log("🔍 getPesananByPengguna called for user:", id_pengguna);
+  console.log("getPesananByPengguna called for user:", id_pengguna);
 
   try {
     const result = await pool.query(
@@ -59,7 +57,7 @@ const getPesananByPengguna = async (req, res) => {
       [id_pengguna],
     );
 
-    console.log("✅ Orders found:", result.rows.length);
+    console.log("Orders found:", result.rows.length);
 
     const ordersWithItems = [];
     for (const order of result.rows) {
@@ -81,12 +79,11 @@ const getPesananByPengguna = async (req, res) => {
 
     return success(res, ordersWithItems, "Orders retrieved successfully");
   } catch (err) {
-    console.error("❌ Error fetching orders:", err);
+    console.error("Error fetching orders:", err);
     return error(res, "Server error", 500);
   }
 };
 
-// GET pesanan by ID
 const getPesananById = async (req, res) => {
   const { id } = req.params;
   try {
@@ -129,7 +126,6 @@ const getPesananById = async (req, res) => {
   }
 };
 
-// POST buat pesanan (checkout)
 const createPesanan = async (req, res) => {
   const { id_pengguna, id_alamat, id_voucher, metode_pembayaran } = req.body;
 
@@ -270,14 +266,11 @@ const createPesanan = async (req, res) => {
   }
 };
 
-// ================================================
-// UPDATE STATUS SETELAH PEMBAYARAN (OTOMATIS)
-// ================================================
 const updateStatusAfterPayment = async (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
 
-  console.log("🔍 updateStatusAfterPayment called:", { id, status });
+  console.log("updateStatusAfterPayment called:", { id, status });
 
   try {
     const cekPesanan = await pool.query(
@@ -320,19 +313,16 @@ const updateStatusAfterPayment = async (req, res) => {
       "Status pesanan diupdate setelah pembayaran",
     );
   } catch (err) {
-    console.error("❌ Error updating status after payment:", err);
+    console.error("Error updating status after payment:", err);
     return error(res, "Server error", 500);
   }
 };
 
-// ================================================
-// 🔥 BATALKAN PESANAN - IZINKAN MENUNGGU & DIPROSES
-// ================================================
 const cancelPesanan = async (req, res) => {
   const { id } = req.params;
   const userId = req.user?.id_pengguna || req.user?.id;
 
-  console.log("🔍 cancelPesanan called:", { id, userId });
+  console.log("cancelPesanan called:", { id, userId });
 
   try {
     const cekPesanan = await pool.query(
@@ -350,7 +340,6 @@ const cancelPesanan = async (req, res) => {
       return forbidden(res, "Anda tidak memiliki akses ke pesanan ini");
     }
 
-    // 🔥 IZINKAN STATUS "menunggu" dan "diproses"
     const statusLower = (pesanan.status || "").toLowerCase();
     if (statusLower !== "menunggu" && statusLower !== "diproses") {
       return badRequest(
@@ -364,7 +353,6 @@ const cancelPesanan = async (req, res) => {
       [id],
     );
 
-    // KEMBALIKAN STOK
     const items = await pool.query(
       "SELECT id_produk, jumlah FROM item_pesanan WHERE id_pesanan = $1",
       [id],
@@ -389,21 +377,18 @@ const cancelPesanan = async (req, res) => {
 
     return success(res, result.rows[0], "Pesanan berhasil dibatalkan");
   } catch (err) {
-    console.error("❌ Error canceling order:", err);
+    console.error("Error canceling order:", err);
     return error(res, "Server error", 500);
   }
 };
 
-// ================================================
-// 🔥 UPDATE STATUS PESANAN (DIPERBAIKI)
-// ================================================
 const updateStatusPesanan = async (req, res) => {
   const { id } = req.params;
   const { status, nomor_resi } = req.body;
   const userRole = req.user?.role || "pembeli";
   const userId = req.user?.id_pengguna || req.user?.id;
 
-  console.log("🔍 updateStatusPesanan called:", {
+  console.log("updateStatusPesanan called:", {
     id,
     status,
     nomor_resi,
@@ -411,7 +396,6 @@ const updateStatusPesanan = async (req, res) => {
     userId,
   });
 
-  // 🔥 Validasi: Customer hanya boleh akses status "selesai" atau "komplain"
   if (userRole === "pembeli" && status !== "selesai" && status !== "komplain") {
     return forbidden(
       res,
@@ -419,7 +403,6 @@ const updateStatusPesanan = async (req, res) => {
     );
   }
 
-  // 🔥 VALIDASI: Status "selesai" hanya untuk pemilik pesanan
   if (status === "selesai") {
     const cekPesanan = await pool.query(
       "SELECT id_pengguna, status FROM pesanan WHERE id_pesanan = $1",
@@ -445,7 +428,6 @@ const updateStatusPesanan = async (req, res) => {
     }
   }
 
-  // 🔥 VALIDASI: Status "komplain" hanya untuk pemilik pesanan
   if (status === "komplain") {
     const cekPesanan = await pool.query(
       "SELECT id_pengguna, status FROM pesanan WHERE id_pesanan = $1",
@@ -471,7 +453,6 @@ const updateStatusPesanan = async (req, res) => {
     }
   }
 
-  // 🔥 Validasi status yang diizinkan
   const allowedStatus = ["diproses", "dikirim", "selesai", "komplain"];
   if (!allowedStatus.includes(status)) {
     return badRequest(
@@ -496,7 +477,6 @@ const updateStatusPesanan = async (req, res) => {
       return badRequest(res, "Pesanan sudah dibatalkan, tidak bisa diupdate");
     }
 
-    // 🔥 Seller/Admin: cek tidak boleh mundur (kecuali ke komplain)
     if (userRole !== "pembeli" && status !== "komplain") {
       const statusOrder = ["menunggu", "diproses", "dikirim", "selesai"];
       const currentIndex = statusOrder.indexOf(currentStatus);
@@ -535,12 +515,11 @@ const updateStatusPesanan = async (req, res) => {
 
     return success(res, result.rows[0], "Status pesanan berhasil diupdate");
   } catch (err) {
-    console.error("❌ Error updating order status:", err);
+    console.error("Error updating order status:", err);
     return error(res, "Server error", 500);
   }
 };
 
-// PUT update pembayaran
 const updatePembayaran = async (req, res) => {
   const { id } = req.params;
   const { status_pembayaran, metode_pembayaran } = req.body;
@@ -584,7 +563,6 @@ const updatePembayaran = async (req, res) => {
   }
 };
 
-// GET pesanan by toko (untuk seller)
 const getPesananByToko = async (req, res) => {
   const { id_toko } = req.params;
   try {

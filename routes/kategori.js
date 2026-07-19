@@ -3,12 +3,9 @@ const router = express.Router();
 const kategoriController = require("../controllers/kategori");
 const { verifyToken, checkRole } = require("../middleware/auth");
 
-// Public (semua orang bisa lihat kategori)
 router.get("/", kategoriController.getAllKategori);
 router.get("/:id", kategoriController.getKategoriById);
 
-// ================= 🔥 PROTECTED ROUTES =================
-// Hanya admin yang bisa tambah/edit/hapus kategori
 router.post(
   "/",
   verifyToken,

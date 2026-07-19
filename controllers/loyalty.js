@@ -7,7 +7,6 @@ const {
   badRequest,
 } = require("../middleware/responseFormatter");
 
-// GET total poin pengguna
 const getTotalPoints = async (req, res) => {
   const { id_pengguna } = req.params;
   try {
@@ -29,7 +28,6 @@ const getTotalPoints = async (req, res) => {
   }
 };
 
-// GET riwayat poin
 const getPointHistory = async (req, res) => {
   const { id_pengguna } = req.params;
   try {
@@ -44,7 +42,6 @@ const getPointHistory = async (req, res) => {
   }
 };
 
-// POST tambah poin
 const addPoints = async (req, res) => {
   const { id_pengguna, poin, sumber, id_referensi, expired_at } = req.body;
 
@@ -70,7 +67,6 @@ const addPoints = async (req, res) => {
   }
 };
 
-// PUT redeem poin
 const redeemPoints = async (req, res) => {
   const { id_pengguna, poin_dipakai } = req.body;
 
@@ -114,7 +110,6 @@ const redeemPoints = async (req, res) => {
   }
 };
 
-// GET membership level
 const getMembershipLevel = async (req, res) => {
   const { id_pengguna } = req.params;
   try {

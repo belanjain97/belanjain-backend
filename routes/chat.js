@@ -3,7 +3,6 @@ const router = express.Router();
 const chatController = require("../controllers/chat");
 const { verifyToken } = require("../middleware/auth");
 
-// Semua endpoint chat butuh autentikasi
 router.get(
   "/history/:user_id/:other_id",
   verifyToken,

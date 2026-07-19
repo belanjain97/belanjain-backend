@@ -4,11 +4,9 @@ const settingsController = require("../controllers/settings");
 const { verifyToken, checkRole } = require("../middleware/auth");
 const { upload } = require("../middleware/upload");
 
-// Public (bisa diakses semua orang)
 router.get("/", settingsController.getAllSettings);
 router.get("/:key", settingsController.getSettingByKey);
 
-// Hanya admin
 router.post(
   "/",
   verifyToken,
@@ -28,7 +26,6 @@ router.delete(
   settingsController.deleteSetting,
 );
 
-// Upload logo perusahaan (admin)
 router.post(
   "/upload-logo",
   verifyToken,

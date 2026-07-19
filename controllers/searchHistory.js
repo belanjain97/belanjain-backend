@@ -7,7 +7,6 @@ const {
   badRequest,
 } = require("../middleware/responseFormatter");
 
-// GET riwayat pencarian by pengguna
 const getSearchHistory = async (req, res) => {
   const { id_pengguna } = req.params;
   const { limit = 10 } = req.query;
@@ -24,7 +23,6 @@ const getSearchHistory = async (req, res) => {
   }
 };
 
-// POST simpan keyword pencarian
 const saveSearchHistory = async (req, res) => {
   const { id_pengguna, keyword } = req.body;
 
@@ -44,7 +42,6 @@ const saveSearchHistory = async (req, res) => {
   }
 };
 
-// DELETE satu riwayat
 const deleteSearchHistory = async (req, res) => {
   const { id } = req.params;
   try {
@@ -62,7 +59,6 @@ const deleteSearchHistory = async (req, res) => {
   }
 };
 
-// DELETE semua riwayat by pengguna
 const clearSearchHistory = async (req, res) => {
   const { id_pengguna } = req.params;
   try {

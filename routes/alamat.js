@@ -3,7 +3,6 @@ const router = express.Router();
 const alamatController = require("../controllers/alamat");
 const { verifyToken } = require("../middleware/auth");
 
-// Semua endpoint alamat butuh login (karena data pribadi)
 router.get(
   "/pengguna/:id_pengguna",
   verifyToken,

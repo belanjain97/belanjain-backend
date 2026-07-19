@@ -3,12 +3,10 @@ const router = express.Router();
 const voucherController = require("../controllers/voucher");
 const { verifyToken, checkRole } = require("../middleware/auth");
 
-// Public (semua orang bisa lihat voucher yang aktif)
 router.get("/", voucherController.getAllVoucher);
 router.get("/kode/:kode", voucherController.getVoucherByKode);
 router.get("/:id", voucherController.getVoucherById);
 
-// Hanya admin yang bisa lihat semua voucher (termasuk nonaktif)
 router.get(
   "/admin",
   verifyToken,
@@ -16,7 +14,6 @@ router.get(
   voucherController.getAllVoucherAdmin,
 );
 
-// Hanya admin yang bisa tambah/edit/hapus voucher
 router.post(
   "/",
   verifyToken,

@@ -3,7 +3,6 @@ const router = express.Router();
 const searchHistoryController = require("../controllers/searchHistory");
 const { verifyToken } = require("../middleware/auth");
 
-// Semua endpoint butuh login
 router.get(
   "/pengguna/:id_pengguna",
   verifyToken,

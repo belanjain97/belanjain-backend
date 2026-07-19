@@ -3,7 +3,6 @@ const router = express.Router();
 const exportController = require("../controllers/export");
 const { verifyToken, checkRole } = require("../middleware/auth");
 
-// Export laporan penjualan (hanya admin)
 router.get(
   "/penjualan/excel",
   verifyToken,

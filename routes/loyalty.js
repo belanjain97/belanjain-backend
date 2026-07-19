@@ -3,7 +3,6 @@ const router = express.Router();
 const loyaltyController = require("../controllers/loyalty");
 const { verifyToken } = require("../middleware/auth");
 
-// Semua endpoint butuh login
 router.get(
   "/points/pengguna/:id_pengguna",
   verifyToken,

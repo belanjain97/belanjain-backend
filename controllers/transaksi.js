@@ -6,17 +6,11 @@ const {
   forbidden,
 } = require("../middleware/responseFormatter");
 
-// ================= GET SEMUA TRANSAKSI UNTUK ADMIN =================
 const getAllTransaksi = async (req, res) => {
-  // 🔥 PERBAIKI: Hapus validasi role dari query (sudah dicek di middleware)
-  // const { role } = req.query;  // ❌ HAPUS INI
-  // if (role !== "admin") { ... } // ❌ HAPUS INI
-
   const { page = 1, limit = 10 } = req.query;
   const offset = (parseInt(page) - 1) * parseInt(limit);
 
   try {
-    // 🔥 Ambil dari transaksi + JOIN pesanan + JOIN pengguna
     const result = await pool.query(
       `
       SELECT 
@@ -41,17 +35,15 @@ const getAllTransaksi = async (req, res) => {
       [parseInt(limit), offset],
     );
 
-    // Hitung total
     const totalResult = await pool.query("SELECT COUNT(*) FROM transaksi");
     const totalData = parseInt(totalResult.rows[0].count);
     const totalPage = Math.ceil(totalData / parseInt(limit));
 
     let data = result.rows;
 
-    // 🔥 Jika tidak ada transaksi, ambil dari pesanan yang sudah dibayar
     if (data.length === 0) {
       console.log(
-        "⚠️ Tidak ada transaksi, ambil dari pesanan yang sudah dibayar...",
+        "Tidak ada transaksi, ambil dari pesanan yang sudah dibayar...",
       );
 
       const fallbackResult = await pool.query(
@@ -97,12 +89,11 @@ const getAllTransaksi = async (req, res) => {
       "Transactions retrieved successfully",
     );
   } catch (err) {
-    console.error("❌ Error getAllTransaksi:", err);
+    console.error("Error getAllTransaksi:", err);
     return error(res, "Server error", 500);
   }
 };
 
-// GET transaksi by ID
 const getTransaksiById = async (req, res) => {
   const { id } = req.params;
   const userId = req.user?.id;
@@ -162,7 +153,6 @@ const getTransaksiById = async (req, res) => {
   }
 };
 
-// GET transaksi by pengguna
 const getTransaksiByPengguna = async (req, res) => {
   const { id_pengguna } = req.params;
   const userId = req.user?.id;

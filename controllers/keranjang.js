@@ -7,7 +7,6 @@ const {
   badRequest,
 } = require("../middleware/responseFormatter");
 
-// GET keranjang by pengguna
 const getKeranjangByPengguna = async (req, res) => {
   const { id_pengguna } = req.params;
   try {
@@ -44,7 +43,6 @@ const getKeranjangByPengguna = async (req, res) => {
   }
 };
 
-// POST tambah ke keranjang
 const addToKeranjang = async (req, res) => {
   const { id_pengguna, id_produk, jumlah } = req.body;
 
@@ -95,7 +93,6 @@ const addToKeranjang = async (req, res) => {
   }
 };
 
-// PUT update jumlah di keranjang
 const updateKeranjang = async (req, res) => {
   const { id } = req.params;
   const { jumlah } = req.body;
@@ -132,7 +129,6 @@ const updateKeranjang = async (req, res) => {
   }
 };
 
-// DELETE dari keranjang
 const deleteFromKeranjang = async (req, res) => {
   const { id } = req.params;
   try {
@@ -150,7 +146,6 @@ const deleteFromKeranjang = async (req, res) => {
   }
 };
 
-// DELETE all keranjang by pengguna
 const clearKeranjang = async (req, res) => {
   const { id_pengguna } = req.params;
   try {

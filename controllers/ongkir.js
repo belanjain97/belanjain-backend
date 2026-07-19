@@ -6,7 +6,6 @@ const {
 } = require("../middleware/responseFormatter");
 const biteshipService = require("../services/biteship");
 
-// CEK ONGKOS KIRIM (berdasarkan kode pos)
 const checkOngkir = async (req, res) => {
   const { origin_postal_code, destination_postal_code, couriers, items } =
     req.body;
@@ -63,7 +62,6 @@ const checkOngkir = async (req, res) => {
   }
 };
 
-// CEK STATUS RESI (TRACKING)
 const checkTracking = async (req, res) => {
   const { tracking_id } = req.params;
 
@@ -102,7 +100,6 @@ const checkTracking = async (req, res) => {
   }
 };
 
-// CARI AREA (untuk mendapatkan area ID)
 const searchArea = async (req, res) => {
   const { q } = req.query;
 

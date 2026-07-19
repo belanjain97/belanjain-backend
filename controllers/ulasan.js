@@ -8,7 +8,6 @@ const {
   forbidden,
 } = require("../middleware/responseFormatter");
 
-// GET ulasan by produk
 const getUlasanByProduk = async (req, res) => {
   const { id_produk } = req.params;
   try {
@@ -43,7 +42,6 @@ const getUlasanByProduk = async (req, res) => {
   }
 };
 
-// POST tambah ulasan
 const createUlasan = async (req, res) => {
   const { id_pengguna, id_produk, id_pesanan, rating, komentar } = req.body;
 
@@ -103,14 +101,12 @@ const createUlasan = async (req, res) => {
   }
 };
 
-// DELETE ulasan
 const deleteUlasan = async (req, res) => {
   const { id } = req.params;
   const userId = req.user?.id;
   const userRole = req.user?.role;
 
   try {
-    // Cek dulu siapa pemilik ulasan
     const cekUlasan = await pool.query(
       "SELECT id_pengguna, id_produk FROM ulasan WHERE id_ulasan = $1",
       [id],
@@ -134,7 +130,6 @@ const deleteUlasan = async (req, res) => {
       [id],
     );
 
-    // Update rata-rata rating produk
     const avgResult = await pool.query(
       "SELECT AVG(rating) as rata_rata FROM ulasan WHERE id_produk = $1",
       [id_produk],

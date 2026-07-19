@@ -6,20 +6,19 @@ const session = require("express-session");
 const passport = require("passport");
 require("dotenv").config();
 
-// Debug environment
-console.log("🔍 ENVIRONMENT CHECK:");
+console.log("ENVIRONMENT CHECK:");
 console.log(
   "   GOOGLE_CLIENT_ID:",
-  process.env.GOOGLE_CLIENT_ID ? "✅ EXISTS" : "❌ MISSING",
+  process.env.GOOGLE_CLIENT_ID ? "EXISTS" : "MISSING",
 );
 console.log(
   "   GOOGLE_CLIENT_SECRET:",
-  process.env.GOOGLE_CLIENT_SECRET ? "✅ EXISTS" : "❌ MISSING",
+  process.env.GOOGLE_CLIENT_SECRET ? "EXISTS" : "MISSING",
 );
-console.log("   DB_HOST:", process.env.DB_HOST ? "✅ EXISTS" : "❌ MISSING");
+console.log("   DB_HOST:", process.env.DB_HOST ? "EXISTS" : "MISSING");
 console.log(
   "   DATABASE_URL:",
-  process.env.DATABASE_URL ? "✅ EXISTS" : "❌ MISSING",
+  process.env.DATABASE_URL ? "EXISTS" : "MISSING",
 );
 console.log("   PORT:", process.env.PORT || "3000");
 
@@ -28,7 +27,6 @@ require("./config/passport");
 const app = express();
 const port = process.env.PORT || 3000;
 
-// ========== MIDDLEWARE ==========
 app.use(
   cors({
     origin: [
@@ -42,7 +40,6 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Session configuration
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "rahasia_session_default",
@@ -56,14 +53,11 @@ app.use(
   }),
 );
 
-// Passport middleware
 app.use(passport.initialize());
 app.use(passport.session());
 
-// Serve static files dari folder uploads
 app.use("/uploads", express.static("uploads"));
 
-// ========== IMPORT ROUTES ==========
 const penggunaRoutes = require("./routes/pengguna");
 const alamatRoutes = require("./routes/alamat");
 const tokoRoutes = require("./routes/toko");
@@ -94,7 +88,6 @@ const authRoutes = require("./routes/auth");
 const saldoRoutes = require("./routes/saldo");
 const followRoutes = require("./routes/follow");
 
-// ========== USE ROUTES ==========
 app.use("/api/pengguna", penggunaRoutes);
 app.use("/api/alamat", alamatRoutes);
 app.use("/api/toko", tokoRoutes);
@@ -125,11 +118,9 @@ app.use("/api/auth", authRoutes);
 app.use("/api/saldo", saldoRoutes);
 app.use("/api/follow", followRoutes);
 
-// ========== GLOBAL ERROR HANDLER UNTUK MULTER ==========
 const { handleMulterError } = require("./middleware/upload");
 app.use(handleMulterError);
 
-// ========== TEST ROUTE ==========
 app.get("/", (req, res) => {
   res.json({
     message: "API BelanjaIn is running!",
@@ -167,7 +158,6 @@ app.get("/", (req, res) => {
   });
 });
 
-// ========== SOCKET.IO CHAT SYSTEM ==========
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
@@ -179,7 +169,6 @@ const io = new Server(server, {
 const pool = require("./db/db");
 const onlineUsers = new Map();
 
-// ========== CEK BISA CHAT ==========
 const checkCanChat = async (senderId, senderRole, receiverId, receiverRole) => {
   try {
     if (senderRole === "admin") {
@@ -363,13 +352,11 @@ io.on("connection", (socket) => {
   });
 });
 
-// ========== START SERVER ==========
 server.listen(port, () => {
   console.log(`Server running on port ${port}`);
-  console.log(`Socket.io chat server is ready`);
+  console.log("Socket.io chat server is ready");
 });
 
-// ========== CRON SCHEDULER ==========
 try {
   require("./cron/scheduler");
   console.log("[SERVER] Cron scheduler loaded successfully");

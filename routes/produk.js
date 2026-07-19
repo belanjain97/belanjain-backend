@@ -4,7 +4,6 @@ const produkController = require("../controllers/produk");
 const { verifyToken, checkRole } = require("../middleware/auth");
 const { upload } = require("../middleware/upload");
 
-// Public (semua orang bisa lihat produk)
 router.get("/", produkController.getAllProduk);
 router.get("/search", produkController.searchProduk);
 router.get("/filter", produkController.filterProduk);
@@ -14,7 +13,6 @@ router.get("/toko/:id_toko", produkController.getProdukByToko);
 router.get("/kategori/:id_kategori", produkController.getProdukByKategori);
 router.get("/suggestions", produkController.getSearchSuggestions);
 
-// Hanya penjual atau admin yang bisa tambah/edit/hapus produk
 router.post(
   "/",
   verifyToken,
@@ -34,7 +32,6 @@ router.delete(
   produkController.deleteProduk,
 );
 
-// Upload gambar produk (penjual/admin)
 router.post(
   "/:id/upload-gambar",
   verifyToken,
@@ -43,7 +40,6 @@ router.post(
   produkController.uploadGambarProduk,
 );
 
-// Galeri produk
 router.post(
   "/:id/galeri",
   verifyToken,

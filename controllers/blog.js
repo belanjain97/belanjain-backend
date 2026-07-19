@@ -7,7 +7,6 @@ const {
   badRequest,
 } = require("../middleware/responseFormatter");
 
-// GET semua artikel (dengan pagination)
 const getAllBlogs = async (req, res) => {
   const { page = 1, limit = 10 } = req.query;
   const offset = (parseInt(page) - 1) * parseInt(limit);
@@ -41,7 +40,6 @@ const getAllBlogs = async (req, res) => {
   }
 };
 
-// GET artikel by ID
 const getBlogById = async (req, res) => {
   const { id } = req.params;
   try {
@@ -58,7 +56,6 @@ const getBlogById = async (req, res) => {
   }
 };
 
-// POST tambah artikel
 const createBlog = async (req, res) => {
   const { judul, konten, foto_url, penulis } = req.body;
 
@@ -79,7 +76,6 @@ const createBlog = async (req, res) => {
   }
 };
 
-// PUT update artikel
 const updateBlog = async (req, res) => {
   const { id } = req.params;
   const { judul, konten, foto_url } = req.body;
@@ -101,7 +97,6 @@ const updateBlog = async (req, res) => {
   }
 };
 
-// DELETE artikel
 const deleteBlog = async (req, res) => {
   const { id } = req.params;
   try {
@@ -119,7 +114,6 @@ const deleteBlog = async (req, res) => {
   }
 };
 
-// UPLOAD foto artikel blog
 const uploadFotoBlog = async (req, res) => {
   const { id } = req.params;
 

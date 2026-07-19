@@ -5,7 +5,6 @@ const {
   badRequest,
 } = require("../middleware/responseFormatter");
 
-// GET saldo by pengguna
 const getSaldo = async (req, res) => {
   const { id_pengguna } = req.params;
 
@@ -30,7 +29,6 @@ const getSaldo = async (req, res) => {
   }
 };
 
-// POST topup saldo
 const topupSaldo = async (req, res) => {
   const { id_pengguna, jumlah, metode } = req.body;
 
@@ -43,14 +41,12 @@ const topupSaldo = async (req, res) => {
   try {
     await client.query("BEGIN");
 
-    // Insert history
     await client.query(
       `INSERT INTO saldo_history (id_pengguna, jenis, jumlah, deskripsi) 
        VALUES ($1, 'topup', $2, $3)`,
       [id_pengguna, jumlah, `Topup via ${metode || "transfer"}`],
     );
 
-    // Update saldo
     await client.query(
       `UPDATE saldo 
        SET saldo = saldo + $1, updated_at = CURRENT_TIMESTAMP 
@@ -75,7 +71,6 @@ const topupSaldo = async (req, res) => {
   }
 };
 
-// GET history saldo
 const getSaldoHistory = async (req, res) => {
   const { id_pengguna } = req.params;
 
@@ -93,7 +88,6 @@ const getSaldoHistory = async (req, res) => {
   }
 };
 
-// POST kurangi saldo (untuk pembayaran)
 const kurangiSaldo = async (req, res) => {
   const { id_pengguna, jumlah, deskripsi } = req.body;
 
@@ -106,7 +100,6 @@ const kurangiSaldo = async (req, res) => {
   try {
     await client.query("BEGIN");
 
-    // Cek saldo cukup
     const saldoResult = await client.query(
       "SELECT saldo FROM saldo WHERE id_pengguna = $1",
       [id_pengguna],
@@ -117,14 +110,12 @@ const kurangiSaldo = async (req, res) => {
       return badRequest(res, "Saldo tidak mencukupi");
     }
 
-    // Insert history
     await client.query(
       `INSERT INTO saldo_history (id_pengguna, jenis, jumlah, deskripsi) 
        VALUES ($1, 'payment', $2, $3)`,
       [id_pengguna, -jumlah, deskripsi || "Pembayaran pesanan"],
     );
 
-    // Update saldo
     await client.query(
       `UPDATE saldo 
        SET saldo = saldo - $1, updated_at = CURRENT_TIMESTAMP 

@@ -7,13 +7,12 @@ const {
 } = require("../middleware/responseFormatter");
 const komercePayment = require("../services/komercePayment");
 
-// ========== 1. GET PAYMENT METHODS ==========
 const getPaymentMethods = async (req, res) => {
   try {
-    console.log("📡 Getting payment methods...");
+    console.log("Getting payment methods...");
     const result = await komercePayment.getPaymentMethods();
 
-    console.log("📡 Payment methods result:", JSON.stringify(result, null, 2));
+    console.log("Payment methods result:", JSON.stringify(result, null, 2));
 
     if (result.data && Array.isArray(result.data)) {
       return success(res, result.data, "Metode pembayaran berhasil diambil");
@@ -23,7 +22,7 @@ const getPaymentMethods = async (req, res) => {
       return success(res, result.data, "Metode pembayaran berhasil diambil");
     }
 
-    console.log("⚠️ No payment methods from API, using fallback");
+    console.log("No payment methods from API, using fallback");
     return success(
       res,
       [
@@ -50,7 +49,7 @@ const getPaymentMethods = async (req, res) => {
       "Metode pembayaran berhasil diambil (fallback)",
     );
   } catch (err) {
-    console.error("❌ Error in getPaymentMethods:", err);
+    console.error("Error in getPaymentMethods:", err);
     return success(
       res,
       [
@@ -79,7 +78,6 @@ const getPaymentMethods = async (req, res) => {
   }
 };
 
-// ========== 2. CREATE PAYMENT (VA atau QRIS) ==========
 const createPayment = async (req, res) => {
   const {
     order_id,
@@ -93,7 +91,7 @@ const createPayment = async (req, res) => {
     expiry_duration = 3600,
   } = req.body;
 
-  console.log("📡 Create payment request:", {
+  console.log("Create payment request:", {
     order_id,
     payment_type,
     channel_code,
@@ -132,14 +130,13 @@ const createPayment = async (req, res) => {
   };
 
   try {
-    // 🔥 FORMAT ITEMS DENGAN PRICE NUMBER
     const formattedItems = (items || []).map((item) => ({
       name: String(item.name || "Produk"),
       quantity: Number(item.quantity || 1),
       price: Number(item.price || 0),
     }));
 
-    console.log("📦 Formatted items:", JSON.stringify(formattedItems, null, 2));
+    console.log("Formatted items:", JSON.stringify(formattedItems, null, 2));
 
     let result;
 
@@ -160,12 +157,11 @@ const createPayment = async (req, res) => {
       );
     }
 
-    console.log("📡 Komerce create response:", JSON.stringify(result, null, 2));
+    console.log("Komerce create response:", JSON.stringify(result, null, 2));
 
     if (result.meta && result.meta.code === 200) {
       const paymentData = result.data;
 
-      // Simpan ke database
       await pool.query(
         `INSERT INTO payments_komerce (
           payment_id, order_id, payment_type, amount, status, 
@@ -198,16 +194,15 @@ const createPayment = async (req, res) => {
         "Transaksi pembayaran berhasil dibuat",
       );
     } else {
-      console.error("❌ Komerce error:", result.meta);
+      console.error("Komerce error:", result.meta);
       return error(res, result.meta?.message || "Gagal membuat transaksi", 500);
     }
   } catch (err) {
-    console.error("❌ Create payment error:", err);
+    console.error("Create payment error:", err);
     return error(res, err.message || "Server error", 500);
   }
 };
 
-// ========== 3. CHECK PAYMENT STATUS ==========
 const checkPaymentStatus = async (req, res) => {
   const { payment_id } = req.params;
 
@@ -277,7 +272,6 @@ const checkPaymentStatus = async (req, res) => {
   }
 };
 
-// ========== 4. CANCEL PAYMENT ==========
 const cancelPayment = async (req, res) => {
   const { payment_id } = req.params;
   const { reason } = req.body;
@@ -311,7 +305,6 @@ const cancelPayment = async (req, res) => {
   }
 };
 
-// ========== 5. WEBHOOK HANDLER ==========
 const paymentWebhook = async (req, res) => {
   const { payment_id, status, signature } = req.body;
 

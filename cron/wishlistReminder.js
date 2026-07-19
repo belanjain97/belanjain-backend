@@ -1,11 +1,9 @@
 const pool = require("../db/db");
 const fetch = require("node-fetch");
 
-// Konfigurasi
 const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:3000";
-const DISCORD_WEBHOOK_URL = process.env.DISCORD_WEBHOOK_URL || null; // opsional untuk logging
+const DISCORD_WEBHOOK_URL = process.env.DISCORD_WEBHOOK_URL || null;
 
-// Fungsi untuk mengirim notifikasi
 const sendNotification = async (id_pengguna, judul, pesan, tipe) => {
   try {
     await pool.query(
@@ -14,16 +12,14 @@ const sendNotification = async (id_pengguna, judul, pesan, tipe) => {
       [id_pengguna, judul, pesan, tipe || "wishlist_reminder"],
     );
 
-    // Log ke console
     console.log(`[NOTIF SENT] To user ${id_pengguna}: ${judul}`);
 
-    // Optional: kirim ke Discord webhook untuk monitoring
     if (DISCORD_WEBHOOK_URL) {
       await fetch(DISCORD_WEBHOOK_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          content: `🔔 Wishlist Reminder sent to user ${id_pengguna}\n📝 ${judul}\n${pesan}`,
+          content: `Wishlist Reminder sent to user ${id_pengguna}\n${judul}\n${pesan}`,
         }),
       });
     }
@@ -35,13 +31,10 @@ const sendNotification = async (id_pengguna, judul, pesan, tipe) => {
   }
 };
 
-// 1. SMART WISHLIST REMINDER
-// Cek produk di wishlist yang sedang diskon
 const checkDiscountedWishlist = async () => {
   console.log("[CRON] Running Smart Wishlist Reminder check...");
 
   try {
-    // Cari wishlist yang produknya sedang diskon (voucher aktif)
     const result = await pool.query(`
             SELECT DISTINCT 
                 w.id_pengguna, 
@@ -74,7 +67,7 @@ const checkDiscountedWishlist = async () => {
 
       await sendNotification(
         item.id_pengguna,
-        `🔥 Diskon untuk produk favoritmu!`,
+        `Diskon untuk produk favoritmu!`,
         `Produk "${item.nama_produk}" sedang mendapatkan diskon ${diskonText}! Gunakan kode ${item.voucher_kode} sekarang.`,
         "diskon_wishlist",
       );
@@ -88,8 +81,6 @@ const checkDiscountedWishlist = async () => {
   }
 };
 
-// 2. SMART WISHLIST REMINDER (Produk lama di wishlist)
-// Cek produk di wishlist yang sudah disimpan lebih dari 7 hari
 const checkOldWishlist = async () => {
   console.log("[CRON] Running Old Wishlist Reminder check...");
 
@@ -117,7 +108,7 @@ const checkOldWishlist = async () => {
     for (const item of result.rows) {
       await sendNotification(
         item.id_pengguna,
-        `⏰ Jangan sampai kehabisan!`,
+        `Jangan sampai kehabisan!`,
         `Produk "${item.nama_produk}" sudah ${Math.round(item.hari_tersimpan)} hari di wishlistmu. Stok terbatas, segera checkout!`,
         "wishlist_expiry_warning",
       );
@@ -131,12 +122,10 @@ const checkOldWishlist = async () => {
   }
 };
 
-// 3. ALERT STOK MENIPIS (Low Stock)
-// Cek produk dengan stok di bawah batas minimum
 const checkLowStock = async () => {
   console.log("[CRON] Running Low Stock Alert check...");
 
-  const MIN_STOCK_THRESHOLD = 5; // stok kurang dari 5
+  const MIN_STOCK_THRESHOLD = 5;
 
   try {
     const result = await pool.query(
@@ -165,14 +154,14 @@ const checkLowStock = async () => {
     );
 
     for (const item of result.rows) {
-      let pesan = `⚠️ Stok produk "${item.nama_produk}" tersisa ${item.stok} unit. Segera restock!`;
+      let pesan = `Stok produk "${item.nama_produk}" tersisa ${item.stok} unit. Segera restock!`;
       if (item.stok <= 0) {
-        pesan = `❌ Produk "${item.nama_produk}" sudah habis. Segera restock!`;
+        pesan = `Produk "${item.nama_produk}" sudah habis. Segera restock!`;
       }
 
       await sendNotification(
         item.seller_id,
-        `📦 Peringatan Stok Menipis`,
+        `Peringatan Stok Menipis`,
         pesan,
         "low_stock",
       );
@@ -186,15 +175,12 @@ const checkLowStock = async () => {
   }
 };
 
-// 4. WISHLIST EXPIRY (Hapus wishlist kadaluarsa)
-// Hapus produk dari wishlist yang sudah disimpan lebih dari 30 hari
 const deleteExpiredWishlist = async () => {
   console.log("[CRON] Running Wishlist Expiry deletion...");
 
   const EXPIRY_DAYS = 30;
 
   try {
-    // Catat wishlist yang akan dihapus untuk notifikasi
     const toDelete = await pool.query(`
             SELECT 
                 w.id_wishlist,
@@ -206,17 +192,15 @@ const deleteExpiredWishlist = async () => {
             WHERE w.created_at < NOW() - INTERVAL '${EXPIRY_DAYS} days'
         `);
 
-    // Kirim notifikasi sebelum hapus
     for (const item of toDelete.rows) {
       await sendNotification(
         item.id_pengguna,
-        `🗑️ Produk dihapus dari wishlist`,
+        `Produk dihapus dari wishlist`,
         `Produk "${item.nama_produk}" telah dihapus dari wishlist karena sudah ${Math.round(item.hari_tersimpan)} hari tidak dibeli.`,
         "wishlist_expired",
       );
     }
 
-    // Hapus wishlist yang kadaluarsa
     const result = await pool.query(`
             DELETE FROM wishlist 
             WHERE created_at < NOW() - INTERVAL '${EXPIRY_DAYS} days'

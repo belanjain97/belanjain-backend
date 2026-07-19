@@ -3,7 +3,6 @@ const router = express.Router();
 const notifikasiController = require("../controllers/notifikasi");
 const { verifyToken, checkRole } = require("../middleware/auth");
 
-// Semua notifikasi butuh login
 router.get(
   "/pengguna/:id_pengguna",
   verifyToken,
@@ -21,7 +20,6 @@ router.put(
   notifikasiController.markAllAsRead,
 );
 
-// Broadcast hanya admin
 router.post(
   "/broadcast",
   verifyToken,

@@ -5,7 +5,6 @@ const {
   forbidden,
 } = require("../middleware/responseFormatter");
 
-// GET statistik penjual
 const getStatistikPenjual = async (req, res) => {
   const { id_toko } = req.params;
 
@@ -94,48 +93,38 @@ const getStatistikPenjual = async (req, res) => {
   }
 };
 
-// ================= 🔥 GET STATISTIK ADMIN (DIPERBAIKI) =================
 const getStatistikAdmin = async (req, res) => {
-  console.log("🔍 getStatistikAdmin called, req.user:", req.user);
+  console.log("getStatistikAdmin called, req.user:", req.user);
 
-  // 🔥 PERBAIKAN: Cek role dari req.user (token), BUKAN dari query
   if (!req.user || req.user.role !== "admin") {
     return forbidden(res, "Hanya admin yang bisa melihat statistik");
   }
 
   try {
-    // 🔥 JUMLAH USER
     const jumlahUser = await pool.query("SELECT COUNT(*) FROM pengguna");
 
-    // 🔥 JUMLAH PENJUAL
     const jumlahPenjual = await pool.query(
       "SELECT COUNT(*) FROM pengguna WHERE role = 'penjual'",
     );
 
-    // 🔥 JUMLAH PRODUK
     const jumlahProduk = await pool.query(
       "SELECT COUNT(*) FROM produk WHERE aktif = true",
     );
 
-    // 🔥 JUMLAH PESANAN
     const jumlahPesanan = await pool.query("SELECT COUNT(*) FROM pesanan");
 
-    // 🔥 TOTAL TRANSAKSI (PENDAPATAN)
     const totalTransaksi = await pool.query(
       "SELECT COALESCE(SUM(harga_akhir), 0) as total FROM pesanan WHERE status = 'selesai' OR status_pembayaran = 'sukses'",
     );
 
-    // 🔥 PESANAN MENUNGGU
     const pesananMenunggu = await pool.query(
       "SELECT COUNT(*) FROM pesanan WHERE status = 'menunggu'",
     );
 
-    // 🔥 PESANAN SELESAI
     const pesananSelesai = await pool.query(
       "SELECT COUNT(*) FROM pesanan WHERE status = 'selesai'",
     );
 
-    // 🔥 RATA-RATA RATING
     const rataRating = await pool.query(
       "SELECT COALESCE(AVG(rating), 0) as rata FROM ulasan",
     );
@@ -151,11 +140,11 @@ const getStatistikAdmin = async (req, res) => {
       rata_rata_rating: parseFloat(rataRating.rows[0].rata) || 0,
     };
 
-    console.log("📊 Admin stats data:", data);
+    console.log("Admin stats data:", data);
 
     return success(res, data, "Admin statistics retrieved successfully");
   } catch (err) {
-    console.error("❌ Error fetching admin stats:", err);
+    console.error("Error fetching admin stats:", err);
     return error(res, "Server error", 500);
   }
 };
